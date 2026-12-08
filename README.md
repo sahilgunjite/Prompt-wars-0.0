@@ -2,7 +2,6 @@
 
 **Deterministic MSMED Act Section 15/16 deadline enforcement, Section 37(2)(g)/43B(h) cash-vs-tax knapsack optimization, and audit-ready compliance workflows for Indian B2B finance teams.**
 
-> **Live Deployment:** `[Pending Vercel Deployment — see Deployment section below]`
 > **Synthetic Data & Legal Disclaimer:** All pre-loaded supplier and invoice records (`Sahyadri Auto Components Pvt. Ltd.`) are **synthetic test data**. Section 16 compound-interest figures, Form MSME-1 CSV exports (`DRAFT PREPARATION EXPORT — NOT AN OFFICIAL MCA FORM MSME-1 FILING`), and Form 3CD Clause 22 notes (`INTERNAL AUDIT WORKING NOTE — NOT AN OFFICIAL FORM 3CD FILING`) are decision-support estimates and not formal legal, tax, or statutory filings.
 
 ---
@@ -32,13 +31,13 @@ Standard ERPs fail because they compute due dates from `Invoice Date + Entered C
 
 ---
 
-## 4. Screenshots & Demo Walkthrough
+## 4. Working Methodology & 60-Second Demo Walkthrough
 
-| View                                | Preview                                                     |
-| ----------------------------------- | ----------------------------------------------------------- |
-| **Dashboard Overview**              | `<!-- Add screenshot: docs/screenshots/dashboard.png -->`   |
-| **March 31 0/1 Knapsack Simulator** | `<!-- Add screenshot: docs/screenshots/optimizer.png -->`   |
-| **1-Screen AI Add Invoice Drawer**  | `<!-- Add screenshot: docs/screenshots/add-invoice.png -->` |
+1. **Zero-Wall Read-Only Entry:** Opening the app loads the pre-seeded FY 2026–27 year-end crunch (`₹13,00,000` cash budget vs. `₹37,50,000` total payables across 5 synthetic MSME/non-MSME scenarios) in read-only mode without requiring credentials.
+2. **One-Click Isolated Sandbox:** Clicking **Launch Editable Demo** (or any write action) invokes Supabase Anonymous Sign-In + `seed_judge_sandbox()` to clone an isolated ledger scoped to `owner_id = auth.uid()` under Row Level Security.
+3. **Document Intake & Verification:** Uploading a digital `.pdf`/`.txt` invoice or selecting a sample extracts structured fields via `/api/extract-invoice` (Groq + deterministic regex fallback) into an editable 6-field verification drawer before PostgreSQL triggers assign `statutory_appointed_day` and `final_statutory_payment_deadline`.
+4. **0/1 Knapsack Cash-vs-Tax Simulation:** Adjusting available March 31 cash, tax regime (`Sec. 37(2)(g)` vs. `Sec. 43B(h)`), corporate tax slab, and RBI Bank Rate recomputes the exact subset of bills to settle now vs. defer safely into April/May.
+5. **Defect Clock Reset & Compliance Exports:** Finance teams can log or resolve a Section 2(b) written defect objection (within 15 days of delivery), mark invoices settled, trigger idempotent Brevo deadline alerts (`/api/send-alerts`), and export draft **Form MSME-1 CSV** and **Form 3CD Clause 22** working notes.
 
 ---
 
