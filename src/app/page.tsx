@@ -135,23 +135,17 @@ export default function DashboardPage() {
   const isSandboxActive = Boolean(company?.is_sandbox);
 
   const ensureEditableSandbox = useCallback(async () => {
-    if (company?.is_sandbox && company.id !== DEMO_COMPANY_ID) {
-      const supabase = getSupabaseClient();
-      const { data: sessionData } = await supabase.auth.getSession();
-      return {
-        companyId: company.id,
-        accessToken: sessionData.session?.access_token ?? "",
-      };
-    }
-
-    setSandboxBusy(true);
+    const wasSandbox = Boolean(company?.is_sandbox && company.id !== DEMO_COMPANY_ID);
+    if (!wasSandbox) setSandboxBusy(true);
     try {
       const res = await ensureJudgeSandbox();
-      await refreshWorkspace(res.companyId);
-      showToast("Editable Judge Sandbox activated (Isolated RLS).");
+      if (res.companyId !== company?.id) {
+        await refreshWorkspace(res.companyId);
+        showToast("Editable Judge Sandbox activated (Isolated RLS).");
+      }
       return { companyId: res.companyId, accessToken: res.accessToken };
     } finally {
-      setSandboxBusy(false);
+      if (!wasSandbox) setSandboxBusy(false);
     }
   }, [company, refreshWorkspace, showToast]);
 
@@ -279,7 +273,7 @@ export default function DashboardPage() {
       .eq("company_id", targetCompanyId)
       .eq("invoice_number", origInvoice.invoice_number)
       .limit(1)
-      .single();
+      .maybeSingle();
     if (!data?.id) {
       throw new Error("Could not locate cloned invoice in sandbox.");
     }
@@ -412,7 +406,7 @@ export default function DashboardPage() {
         .from("invoices")
         .select("vendor_id")
         .eq("id", targetInvId)
-        .single();
+        .maybeSingle();
 
       if (!invRow?.vendor_id) throw new Error("Vendor record not found.");
 

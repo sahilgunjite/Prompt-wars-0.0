@@ -14,6 +14,11 @@ export async function ensureJudgeSandbox(): Promise<SandboxSessionResult> {
   const { data: sessionData } = await supabase.auth.getSession();
   let session = sessionData.session;
 
+  if (session?.expires_at && session.expires_at * 1000 < Date.now() + 60_000) {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    session = refreshed.session ?? null;
+  }
+
   if (!session) {
     const { data: signInData, error: signInErr } =
       await supabase.auth.signInAnonymously();
@@ -65,7 +70,7 @@ export async function loadWorkspaceSnapshot(companyId: string): Promise<{
   const supabase = getSupabaseClient();
 
   const [compRes, invRes, ratesRes] = await Promise.all([
-    supabase.from("companies").select("*").eq("id", companyId).single(),
+    supabase.from("companies").select("*").eq("id", companyId).maybeSingle(),
     supabase
       .from("invoices")
       .select("*, vendor:vendors(*), defect_objections(*)")
