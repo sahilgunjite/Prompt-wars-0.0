@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Bell, Calendar, ChevronDown, Menu, Search } from "lucide-react";
+import { Bell, Calendar, ChevronDown, Loader2, Menu, Search } from "lucide-react";
 import type { TaxRegime } from "@/lib/types";
 
 interface TopBarProps {
@@ -10,7 +10,8 @@ interface TopBarProps {
   taxRegime: TaxRegime;
   onTaxRegimeChange: (regime: TaxRegime) => void;
   alertCount: number;
-  onOpenAlerts: () => void;
+  alertSending?: boolean;
+  onTriggerBellAlerts: () => void;
   isSandboxActive: boolean;
   companyName: string;
   onOpenMobileNav: () => void;
@@ -22,7 +23,8 @@ export function TopBar({
   taxRegime,
   onTaxRegimeChange,
   alertCount,
-  onOpenAlerts,
+  alertSending = false,
+  onTriggerBellAlerts,
   isSandboxActive,
   companyName,
   onOpenMobileNav,
@@ -88,12 +90,17 @@ export function TopBar({
 
           <button
             type="button"
-            onClick={onOpenAlerts}
-            aria-label="View deadline alerts"
-            title="View & send deadline alerts"
-            className="relative cursor-pointer rounded-xl border border-[#E8EEF5] bg-white p-2 text-[#4B5563] transition hover:bg-[#F5F7FB] hover:text-[#111827]"
+            disabled={alertSending}
+            onClick={onTriggerBellAlerts}
+            aria-label="Send deadline alerts"
+            title="Click to dispatch due-date alerts via Brevo (/api/send-alerts)"
+            className="relative cursor-pointer rounded-xl border border-[#E8EEF5] bg-white p-2 text-[#4B5563] transition hover:bg-[#F5F7FB] hover:text-[#111827] disabled:opacity-60"
           >
-            <Bell className="h-4 w-4" />
+            {alertSending ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[#1864F2]" />
+            ) : (
+              <Bell className="h-4 w-4" />
+            )}
             {alertCount > 0 && (
               <span className="tabular-nums absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold text-white ring-2 ring-white">
                 {alertCount}

@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import {
+  AlertTriangle,
   ArrowRight,
   Calculator,
   CheckCircle2,
   Clock,
   Download,
-  FilePlus2,
   Info,
   MessageSquareWarning,
   Plus,
@@ -17,7 +17,6 @@ import {
 import { diffDaysIso, type ArbitrageSummary } from "@/lib/arbitrage";
 import { formatInr, formatShortDate } from "@/lib/formatters";
 import type { Invoice, TaxRegime } from "@/lib/types";
-import { InvoiceActionsMenu } from "./InvoiceActionsMenu";
 import type { NavTab } from "./SidebarNav";
 
 interface DashboardViewProps {
@@ -26,12 +25,15 @@ interface DashboardViewProps {
   taxRegime: TaxRegime;
   taxSlabRate: number;
   asOfDate: string;
+  actionBusy: boolean;
   onNavigateTab: (tab: NavTab) => void;
   onOpenAddInvoice: () => void;
   onOpenSimulator: () => void;
   onOpenDisputeModal: (invoice?: Invoice) => void;
   onExportMsme1: () => void;
   onMarkPaidAndVoucher: (invoice: Invoice) => void;
+  onQuickResolveDispute: (invoice: Invoice) => void;
+  onDownloadAuditNote: (invoice: Invoice) => void;
   onViewBreakdown: (invoice: Invoice) => void;
 }
 
@@ -59,10 +61,7 @@ function MiniSparkline({
           <stop offset="100%" stopColor={color} stopOpacity="0.0" />
         </linearGradient>
       </defs>
-      <polygon
-        points={`0,36 ${points} 96,36`}
-        fill={`url(#${gradientId})`}
-      />
+      <polygon points={`0,36 ${points} 96,36`} fill={`url(#${gradientId})`} />
       <polyline
         fill="none"
         stroke={color}
@@ -121,24 +120,61 @@ function getStatusPill(inv: Invoice, asOfDate: string) {
   };
 }
 
+function getPlainEnglishRule(inv: Invoice): { label: string; tooltip: string } {
+  if (inv.vendor?.supplier_eligibility_status === "Not_Eligible") {
+    return {
+      label: "Exempt Vendor",
+      tooltip:
+        "Section 37(2)(g) Income-tax Act, 2025 & Section 43B(h): Medium enterprises, Traders (NIC 45/46/47), and Unregistered suppliers are exempt.",
+    };
+  }
+  if (inv.status === "Disputed") {
+    return {
+      label: "Dispute Paused Clock",
+      tooltip:
+        "Section 2(b) MSMED Act, 2006: Written defect objection raised within 15 days of delivery pauses acceptance until supplier fixes the defect.",
+    };
+  }
+  if (!inv.has_written_agreement) {
+    return {
+      label: "15-Day Unwritten Rule",
+      tooltip:
+        "Section 15 MSMED Act, 2006: Without a written agreement, payment is due within 15 calendar days of acceptance.",
+    };
+  }
+  if (inv.agreed_credit_days > 45) {
+    return {
+      label: `${inv.agreed_credit_days}d contract cut to 45d by law`,
+      tooltip: `Section 15 MSMED Act, 2006 overrides contractual Net-${inv.agreed_credit_days} terms down to the 45-day statutory ceiling.`,
+    };
+  }
+  return {
+    label: "45-Day Legal Rule",
+    tooltip:
+      "Section 15 MSMED Act, 2006: Written credit terms apply up to a maximum of 45 calendar days from acceptance.",
+  };
+}
+
 export function DashboardView({
   invoices,
   summary,
   taxRegime,
   taxSlabRate,
   asOfDate,
+  actionBusy,
   onNavigateTab,
   onOpenAddInvoice,
   onOpenSimulator,
   onOpenDisputeModal,
   onExportMsme1,
   onMarkPaidAndVoucher,
+  onQuickResolveDispute,
+  onDownloadAuditNote,
   onViewBreakdown,
 }: DashboardViewProps) {
   const [chartWindow, setChartWindow] = useState<"this_fy" | "q4_crunch">("this_fy");
   const [hoveredMonthIdx, setHoveredMonthIdx] = useState<number | null>(null);
 
-  // Row 1 KPI calculations from live state
   const coveredPending = invoices.filter(
     (i) => i.status !== "Paid" && i.vendor?.is_43bh_eligible
   );
@@ -151,20 +187,36 @@ export function DashboardView({
   const paidInvoices = invoices.filter((i) => i.status === "Paid");
   const paidTotal = paidInvoices.reduce((sum, i) => sum + Number(i.amount), 0);
 
-  const criticalInvoices = coveredPending.filter((i) => {
-    if (i.status !== "Pending" || !i.final_statutory_payment_deadline) return false;
-    return diffDaysIso(asOfDate, i.final_statutory_payment_deadline) < 7;
-  });
+  const criticalInvoices = coveredPending
+    .filter((i) => {
+      if (i.status !== "Pending" || !i.final_statutory_payment_deadline) return false;
+      return diffDaysIso(asOfDate, i.final_statutory_payment_deadline) < 7;
+    })
+    .sort((a, b) =>
+      (a.final_statutory_payment_deadline ?? "").localeCompare(
+        b.final_statutory_payment_deadline ?? ""
+      )
+    );
   const criticalTotal = criticalInvoices.reduce(
     (sum, i) => sum + Number(i.amount),
     0
   );
   const criticalTaxAtRisk = Math.round(criticalTotal * (taxSlabRate / 100));
 
-  const regimeShort =
-    taxRegime === "ITA_1961_43BH" ? "Sec. 43B(h)" : "Sec. 37(2)(g)";
+  const topCritical = criticalInvoices[0];
+  const topCriticalDaysLeft = topCritical?.final_statutory_payment_deadline
+    ? diffDaysIso(asOfDate, topCritical.final_statutory_payment_deadline)
+    : 0;
+  const topCriticalTax = topCritical
+    ? Math.round(Number(topCritical.amount) * (taxSlabRate / 100))
+    : 0;
 
-  // Row 2 Left: Dual SVG line chart data derived from live payables & savings
+  const regimeCitation =
+    taxRegime === "ITA_1961_43BH"
+      ? "Section 43B(h) Income-tax Act, 1961"
+      : "Section 37(2)(g) Income-tax Act, 2025";
+
+  // Dual SVG chart data
   const months =
     chartWindow === "this_fy"
       ? ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"]
@@ -181,23 +233,25 @@ export function DashboardView({
       taxSaved: Math.max(100000, summary.estimatedTaxImpactProtected),
     },
     Apr: {
-      payments: invoices
-        .filter(
-          (i) =>
-            i.status !== "Paid" &&
-            i.final_statutory_payment_deadline?.startsWith("2027-04")
-        )
-        .reduce((s, i) => s + Number(i.amount), 0) || 450000,
+      payments:
+        invoices
+          .filter(
+            (i) =>
+              i.status !== "Paid" &&
+              i.final_statutory_payment_deadline?.startsWith("2027-04")
+          )
+          .reduce((s, i) => s + Number(i.amount), 0) || 450000,
       taxSaved: 113000,
     },
     May: {
-      payments: invoices
-        .filter(
-          (i) =>
-            i.status !== "Paid" &&
-            i.final_statutory_payment_deadline?.startsWith("2027-05")
-        )
-        .reduce((s, i) => s + Number(i.amount), 0) || 520000,
+      payments:
+        invoices
+          .filter(
+            (i) =>
+              i.status !== "Paid" &&
+              i.final_statutory_payment_deadline?.startsWith("2027-05")
+          )
+          .reduce((s, i) => s + Number(i.amount), 0) || 520000,
       taxSaved: Math.round(
         (invoices
           .filter(
@@ -211,11 +265,7 @@ export function DashboardView({
     },
   };
 
-  const chartSeries = months.map((m) => ({
-    label: m,
-    ...monthScheduleMap[m],
-  }));
-
+  const chartSeries = months.map((m) => ({ label: m, ...monthScheduleMap[m] }));
   const maxChartY = Math.max(
     1400000,
     ...chartSeries.map((d) => Math.max(d.payments, d.taxSaved))
@@ -259,7 +309,6 @@ export function DashboardView({
       ? `${payPath} L ${payPts[payPts.length - 1].x.toFixed(1)} ${(padY + plotH).toFixed(1)} L ${payPts[0].x.toFixed(1)} ${(padY + plotH).toFixed(1)} Z`
       : "";
 
-  // Row 2 Middle: Urgent MSME Vendors (top 3 covered pending)
   const urgentVendors = [...coveredPending]
     .sort((a, b) => {
       const da = a.final_statutory_payment_deadline ?? "9999-12-31";
@@ -279,7 +328,7 @@ export function DashboardView({
   const priorityInvoices = invoices.slice(0, 5);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Page Title Row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -300,9 +349,55 @@ export function DashboardView({
         </button>
       </div>
 
+      {/* Stripe-Style Slim Critical Top Banner */}
+      {topCritical && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-orange-50/70 to-white px-4 py-3 shadow-xs sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3 sm:items-center">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700 sm:mt-0">
+              <AlertTriangle className="h-4 w-4" />
+            </div>
+            <p className="text-xs leading-relaxed text-[#111827] sm:text-[13px]">
+              <strong className="font-semibold">Action Needed:</strong>{" "}
+              <span className="font-semibold">{topCritical.vendor?.name}</span> (
+              <span className="tabular-nums font-semibold">
+                {formatInr(Number(topCritical.amount))}
+              </span>
+              ){" "}
+              {topCriticalDaysLeft < 0
+                ? `is overdue by ${Math.abs(topCriticalDaysLeft)} days`
+                : `expires in ${topCriticalDaysLeft} days`}
+              . Pay before{" "}
+              <strong>
+                {formatShortDate(topCritical.final_statutory_payment_deadline).replace(
+                  " 2027",
+                  ""
+                )}
+              </strong>{" "}
+              to protect{" "}
+              <strong className="tabular-nums text-emerald-700">
+                {formatInr(topCriticalTax)}
+              </strong>{" "}
+              in tax deductions.
+              <span
+                title={`${regimeCitation} & Section 15 MSMED Act, 2006`}
+                className="ml-1 inline-flex cursor-help align-middle text-[#6B7280] hover:text-[#111827]"
+              >
+                <Info className="h-3.5 w-3.5" />
+              </span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenSimulator}
+            className="shrink-0 cursor-pointer rounded-xl bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
+          >
+            Optimize Payment
+          </button>
+        </div>
+      )}
+
       {/* Row 1: 4 Equal KPI Summary Cards */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1: Total Covered Payables */}
         <div className="saas-card p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-[#1864F2]">
@@ -313,7 +408,7 @@ export function DashboardView({
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
                 {formatInr(totalCoveredPayables)}
               </div>
@@ -329,23 +424,30 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Card 2: Tax Shield Protected */}
         <div className="saas-card p-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <ShieldCheck className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <span className="text-xs font-medium text-[#6B7280]">
+                Tax Shield Protected
+              </span>
             </div>
-            <span className="text-xs font-medium text-[#6B7280]">
-              Tax Shield Protected
+            <span
+              title={`${regimeCitation}: Paying eligible MSMEs on time preserves this tax deduction in the current FY.`}
+              className="cursor-help text-[#94A3B8] hover:text-[#111827]"
+            >
+              <Info className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
                 {formatInr(summary.estimatedTaxImpactProtected)}
               </div>
               <div className="mt-1 text-xs font-medium text-emerald-600">
-                {taxSlabRate.toFixed(2)}% Slab • {regimeShort}
+                {taxSlabRate.toFixed(2)}% Tax Shield
               </div>
             </div>
             <MiniSparkline
@@ -356,24 +458,21 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Card 3: Paid On Time */}
         <div className="saas-card p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-50 text-violet-600">
               <CheckCircle2 className="h-5 w-5" />
             </div>
-            <span className="text-xs font-medium text-[#6B7280]">
-              Paid On Time
-            </span>
+            <span className="text-xs font-medium text-[#6B7280]">Paid On Time</span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
                 {formatInr(paidTotal)}
               </div>
               <div className="mt-1 text-xs font-medium text-emerald-600">
                 {paidInvoices.length > 0
-                  ? `${paidInvoices.length} Settled • 100% On-Time`
+                  ? `${paidInvoices.length} Settled • On Time`
                   : "0 Settled Yet"}
               </div>
             </div>
@@ -385,18 +484,25 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Card 4: Critical (< 7 Days Left) */}
         <div className="saas-card p-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
-              <Clock className="h-5 w-5" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+                <Clock className="h-5 w-5" />
+              </div>
+              <span className="text-xs font-medium text-[#6B7280]">
+                Critical &lt; 7 Days
+              </span>
             </div>
-            <span className="text-xs font-medium text-[#6B7280]">
-              Critical (&lt; 7 Days Left)
+            <span
+              title={`${regimeCitation} & Section 16 MSMED Act (18.75% p.a. compound interest if unpaid after deadline).`}
+              className="cursor-help text-[#94A3B8] hover:text-[#111827]"
+            >
+              <Info className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
                 {formatInr(criticalTotal)}
               </div>
@@ -406,7 +512,7 @@ export function DashboardView({
                 }`}
               >
                 {criticalTotal > 0
-                  ? `${formatCompactLakhs(criticalTaxAtRisk)} Tax at Risk`
+                  ? `${formatCompactLakhs(criticalTaxAtRisk)} Tax Penalty if Late`
                   : "No Critical Bills"}
               </div>
             </div>
@@ -421,7 +527,7 @@ export function DashboardView({
 
       {/* Row 2: 3-Column Bento Grid (5 : 4 : 3) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Card (5 cols): Cash Outflow vs. Tax Saved Overview */}
+        {/* Left Card (5 cols): Cash Outflow vs. Tax Saved */}
         <div className="saas-card flex flex-col p-5 lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-[#111827]">
@@ -596,7 +702,7 @@ export function DashboardView({
                     className="cursor-pointer rounded-xl p-1.5 transition hover:bg-[#F5F7FB]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 items-center gap-3">
                         <div
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                             avatarColors[idx % avatarColors.length]
@@ -643,7 +749,6 @@ export function DashboardView({
 
         {/* Right Column (3 cols): Stacked Status Card + Quick Actions */}
         <div className="flex flex-col gap-5 lg:col-span-3">
-          {/* Top Status Card */}
           <div className="rounded-2xl border border-[#DCE8FF] bg-[#EAF2FF] p-5 text-center shadow-sm">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs">
               {needsAction ? (
@@ -669,7 +774,6 @@ export function DashboardView({
             </button>
           </div>
 
-          {/* Bottom Quick Actions Card */}
           <div className="saas-card p-4">
             <h3 className="mb-3 text-sm font-semibold text-[#111827]">
               Quick Actions
@@ -680,7 +784,7 @@ export function DashboardView({
                 onClick={onOpenAddInvoice}
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3.5 py-2 text-left text-xs font-medium text-[#111827] transition hover:bg-slate-50"
               >
-                <FilePlus2 className="h-4 w-4 text-[#1864F2]" />
+                <Plus className="h-4 w-4 text-[#1864F2]" />
                 Add / Parse Invoice
               </button>
               <button
@@ -705,21 +809,26 @@ export function DashboardView({
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3.5 py-2 text-left text-xs font-medium text-[#111827] transition hover:bg-slate-50"
               >
                 <Download className="h-4 w-4 text-violet-600" />
-                Export Form MSME-1
+                Export Form MSME-1 CSV
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Row 3: Bottom 2-Column Section (8 : 4) */}
+      {/* Row 3: Bottom 2-Column Section (8 cols Linear 5-Col Table : 4 cols Tax-Shield Summary) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left Card (8 cols): Priority Invoices Table */}
+        {/* Linear 5-Column Priority Invoices Table */}
         <div className="saas-card overflow-hidden lg:col-span-8">
           <div className="flex items-center justify-between border-b border-[#E8EEF5] px-5 py-4">
-            <h2 className="text-base font-semibold text-[#111827]">
-              Priority Invoices
-            </h2>
+            <div>
+              <h2 className="text-base font-semibold text-[#111827]">
+                Priority Invoices
+              </h2>
+              <p className="text-xs text-[#6B7280]">
+                Click any row to inspect legal dates, disputes, and vouchers.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => onNavigateTab("invoices")}
@@ -730,85 +839,123 @@ export function DashboardView({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full table-fixed border-collapse text-left">
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB]/70 text-[11px] font-semibold text-[#6B7280]">
-                  <th className="w-[100px] px-3 py-2.5">#</th>
-                  <th className="px-2 py-2.5">Vendor</th>
-                  <th className="hidden w-[76px] px-2 py-2.5 md:table-cell">Accepted</th>
-                  <th className="w-[82px] px-2 py-2.5">Due Date</th>
-                  <th className="w-[88px] px-2 py-2.5 text-right">Amount</th>
-                  <th className="w-[96px] px-2 py-2.5">Status</th>
-                  <th className="w-[52px] px-2 py-2.5 text-right">Actions</th>
+                <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB]/70 text-xs font-semibold text-[#6B7280]">
+                  <th className="px-4 py-3">Vendor</th>
+                  <th className="px-3 py-3">Legal Due Date</th>
+                  <th className="px-3 py-3 text-right">Amount</th>
+                  <th className="px-3 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Next Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8EEF5] text-[11px]">
+              <tbody className="divide-y divide-[#E8EEF5] text-xs">
                 {priorityInvoices.map((inv) => {
                   const pill = getStatusPill(inv, asOfDate);
-                  const isNetOverridden =
-                    inv.has_written_agreement && inv.agreed_credit_days > 45;
+                  const plainRule = getPlainEnglishRule(inv);
+                  const taxSaveAmount = Math.round(
+                    Number(inv.amount) * (taxSlabRate / 100)
+                  );
                   const isExempt =
                     inv.vendor?.supplier_eligibility_status === "Not_Eligible";
+                  const daysLeft = inv.final_statutory_payment_deadline
+                    ? diffDaysIso(asOfDate, inv.final_statutory_payment_deadline)
+                    : null;
 
                   return (
                     <tr
                       key={inv.id}
                       onClick={() => onViewBreakdown(inv)}
-                      className="cursor-pointer transition hover:bg-[#F5F7FB]/60"
+                      className="cursor-pointer transition hover:bg-[#F5F7FB]/70"
                     >
-                      <td className="truncate px-3 py-3 font-mono font-semibold text-[#111827]">
-                        {inv.invoice_number}
-                      </td>
-                      <td className="px-2 py-3">
-                        <div className="flex items-center gap-1 overflow-hidden">
-                          <span className="truncate font-medium text-[#111827]">
-                            {inv.vendor?.name}
+                      <td className="px-4 py-3.5">
+                        <div className="font-semibold text-[#111827]">
+                          {inv.vendor?.name}
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1 text-[11px] text-[#6B7280]">
+                          <span>{plainRule.label}</span>
+                          <span
+                            title={plainRule.tooltip}
+                            onClick={(e) => e.stopPropagation()}
+                            className="cursor-help text-[#94A3B8] hover:text-[#111827]"
+                          >
+                            <Info className="h-3 w-3" />
                           </span>
-                          {isNetOverridden && (
-                            <span
-                              title={`Contractual Net-${inv.agreed_credit_days} overridden to 45 days per Sec. 15 MSMED Act`}
-                              className="shrink-0 rounded bg-amber-50 px-1 py-0.5 text-[9px] font-semibold text-amber-700"
-                            >
-                              45d
-                            </span>
-                          )}
-                          {isExempt && (
-                            <span
-                              title={inv.vendor?.eligibility_reason ?? "Exempt from Sec. 37(2)(g)"}
-                              className="shrink-0 rounded bg-slate-100 px-1 py-0.5 text-[9px] font-medium text-slate-600"
-                            >
-                              Exempt
-                            </span>
-                          )}
                         </div>
                       </td>
-                      <td className="hidden whitespace-nowrap px-2 py-3 text-[#6B7280] md:table-cell">
-                        {inv.acceptance_date
-                          ? formatShortDate(inv.acceptance_date).replace(" 2027", "")
-                          : "Paused"}
+
+                      <td className="whitespace-nowrap px-3 py-3.5">
+                        <div className="font-medium text-[#111827]">
+                          {inv.final_statutory_payment_deadline
+                            ? formatShortDate(inv.final_statutory_payment_deadline)
+                            : "Paused"}
+                        </div>
+                        {inv.status === "Pending" && daysLeft !== null && (
+                          <div
+                            className={`tabular-nums text-[11px] ${
+                              daysLeft < 0
+                                ? "font-semibold text-red-600"
+                                : daysLeft < 7
+                                  ? "font-semibold text-amber-700"
+                                  : "text-[#6B7280]"
+                            }`}
+                          >
+                            {daysLeft < 0
+                              ? `${Math.abs(daysLeft)}d overdue`
+                              : `${daysLeft}d left`}
+                          </div>
+                        )}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-3 font-medium text-[#111827]">
-                        {inv.final_statutory_payment_deadline
-                          ? formatShortDate(inv.final_statutory_payment_deadline).replace(" 2027", "")
-                          : "Pending"}
-                      </td>
-                      <td className="tabular-nums whitespace-nowrap px-2 py-3 text-right font-semibold text-[#111827]">
+
+                      <td className="tabular-nums whitespace-nowrap px-3 py-3.5 text-right font-semibold text-[#111827]">
                         {formatInr(Number(inv.amount))}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-3">
+
+                      <td className="whitespace-nowrap px-3 py-3.5">
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${pill.cls}`}
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${pill.cls}`}
                         >
                           {pill.label}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-2 py-3 text-right">
-                        <InvoiceActionsMenu
-                          invoice={inv}
-                          onMarkPaidAndVoucher={onMarkPaidAndVoucher}
-                          onOpenDisputeModal={(target) => onOpenDisputeModal(target)}
-                          onViewBreakdown={onViewBreakdown}
-                        />
+
+                      {/* Ramp One-Button-Per-Row Action */}
+                      <td
+                        className="whitespace-nowrap px-4 py-3.5 text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {inv.status === "Paid" ? (
+                          <button
+                            type="button"
+                            onClick={() => onDownloadAuditNote(inv)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E8EEF5] bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                          >
+                            <Download className="h-3 w-3" />
+                            Voucher
+                          </button>
+                        ) : inv.status === "Disputed" ? (
+                          <button
+                            type="button"
+                            disabled={actionBusy}
+                            onClick={() => onQuickResolveDispute(inv)}
+                            className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-[#1864F2] transition hover:bg-blue-100 disabled:opacity-50"
+                          >
+                            Mark Fixed
+                          </button>
+                        ) : isExempt ? (
+                          <span className="text-[11px] font-medium text-[#94A3B8]">
+                            No Rush
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={actionBusy}
+                            onClick={() => onMarkPaidAndVoucher(inv)}
+                            className="cursor-pointer rounded-lg bg-[#1864F2] px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition hover:bg-[#1557D0] disabled:opacity-50"
+                          >
+                            Pay &amp; Save {formatCompactLakhs(taxSaveAmount)}
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -826,7 +973,7 @@ export function DashboardView({
                 Tax-Shield Summary
               </h2>
               <span
-                title={`Protects deductions under ${regimeShort} and avoids ${summary.nominalSec16RatePercent.toFixed(2)}% p.a. (3× RBI Bank Rate) monthly compound interest under Sec. 16.`}
+                title={`${regimeCitation} & Section 16 MSMED Act (${summary.nominalSec16RatePercent.toFixed(2)}% p.a. = 3 × ${summary.activeRbiRatePercent}% RBI Bank Rate compounded monthly).`}
                 className="cursor-help rounded-full p-1 text-[#94A3B8] hover:bg-[#F5F7FB] hover:text-[#111827]"
               >
                 <Info className="h-4 w-4" />
@@ -843,7 +990,8 @@ export function DashboardView({
               </span>
             </div>
             <p className="mt-1.5 text-[11px] text-[#6B7280]">
-              Avoids {summary.nominalSec16RatePercent.toFixed(2)}% p.a. (3× RBI) Sec. 16 interest.
+              Avoids {summary.nominalSec16RatePercent.toFixed(2)}% p.a. (3×{" "}
+              {summary.activeRbiRatePercent}% RBI) interest.
             </p>
           </div>
 

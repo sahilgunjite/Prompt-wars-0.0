@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, Clock, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Download, ShieldAlert, ShieldCheck } from "lucide-react";
 import { diffDaysIso } from "@/lib/arbitrage";
 import { formatInr, formatShortDate } from "@/lib/formatters";
 import type { AllocationCategory, Invoice, InvoiceAllocation } from "@/lib/types";
-import { InvoiceActionsMenu } from "./InvoiceActionsMenu";
 
 export type LedgerFilter =
   | "all"
@@ -19,10 +18,13 @@ interface InvoiceLedgerTableProps {
   allocations: Record<string, InvoiceAllocation>;
   fyEndDate: string;
   asOfDate: string;
+  taxSlabRate: number;
+  actionBusy: boolean;
   selectedInvoiceId: string | null;
   onSelectInvoice: (invoice: Invoice) => void;
   onMarkPaidAndVoucher: (invoice: Invoice) => void;
-  onOpenDisputeModal: (invoice: Invoice) => void;
+  onQuickResolveDispute: (invoice: Invoice) => void;
+  onDownloadAuditNote: (invoice: Invoice) => void;
 }
 
 const CATEGORY_STYLES: Record<AllocationCategory, string> = {
@@ -76,10 +78,13 @@ export function InvoiceLedgerTable({
   allocations,
   fyEndDate,
   asOfDate,
+  taxSlabRate,
+  actionBusy,
   selectedInvoiceId,
   onSelectInvoice,
   onMarkPaidAndVoucher,
-  onOpenDisputeModal,
+  onQuickResolveDispute,
+  onDownloadAuditNote,
 }: InvoiceLedgerTableProps) {
   const [filter, setFilter] = useState<LedgerFilter>("all");
 
@@ -194,7 +199,7 @@ export function InvoiceLedgerTable({
                 <th className="px-4 py-3 text-right">Amount</th>
                 <th className="px-4 py-3 text-right">Tax Impact</th>
                 <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3 text-right">Next Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E8EEF5] text-xs">
@@ -300,13 +305,47 @@ export function InvoiceLedgerTable({
                       )}
                     </td>
 
-                    <td className="px-4 py-3.5 text-right">
-                      <InvoiceActionsMenu
-                        invoice={inv}
-                        onMarkPaidAndVoucher={onMarkPaidAndVoucher}
-                        onOpenDisputeModal={onOpenDisputeModal}
-                        onViewBreakdown={onSelectInvoice}
-                      />
+                    <td
+                      className="px-4 py-3.5 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {inv.status === "Paid" ? (
+                        <button
+                          type="button"
+                          onClick={() => onDownloadAuditNote(inv)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E8EEF5] bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                        >
+                          <Download className="h-3 w-3" />
+                          Voucher
+                        </button>
+                      ) : inv.status === "Disputed" ? (
+                        <button
+                          type="button"
+                          disabled={actionBusy}
+                          onClick={() => onQuickResolveDispute(inv)}
+                          className="cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-[#1864F2] transition hover:bg-blue-100 disabled:opacity-50"
+                        >
+                          Mark Fixed
+                        </button>
+                      ) : inv.vendor?.supplier_eligibility_status === "Not_Eligible" ? (
+                        <span className="text-[11px] font-medium text-[#94A3B8]">
+                          No Rush
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={actionBusy}
+                          onClick={() => onMarkPaidAndVoucher(inv)}
+                          className="cursor-pointer rounded-lg bg-[#1864F2] px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition hover:bg-[#1557D0] disabled:opacity-50"
+                        >
+                          Pay &amp; Save ₹
+                          {(
+                            Math.round(Number(inv.amount) * (taxSlabRate / 100)) /
+                            100000
+                          ).toFixed(2)}
+                          L
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );

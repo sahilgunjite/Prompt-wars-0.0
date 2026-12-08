@@ -393,7 +393,7 @@ export function InvoiceAuditDrawer({
               className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-[#E3E8EE] bg-white px-3 py-2 text-xs font-semibold text-[#0A2540] hover:bg-[#F6F9FC]"
             >
               <FileText className="h-3.5 w-3.5 text-[#635BFF]" />
-              Download Form 3CD Clause 22 Working Note (Draft)
+              Download Form 3CD Clause 22 &amp; Settlement Voucher (Draft)
             </button>
           </div>
         </div>

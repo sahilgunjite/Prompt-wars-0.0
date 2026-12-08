@@ -6,6 +6,7 @@ import { AddInvoiceDrawer } from "@/components/AddInvoiceDrawer";
 import { AlertPreviewModal } from "@/components/AlertPreviewModal";
 import { ComplianceReportsView } from "@/components/ComplianceReportsView";
 import { DashboardView } from "@/components/DashboardView";
+import { FloatingSandboxPill } from "@/components/FloatingSandboxPill";
 import { InvoiceAuditDrawer } from "@/components/InvoiceAuditDrawer";
 import { InvoiceLedgerTable } from "@/components/InvoiceLedgerTable";
 import { LiquidityOptimizer } from "@/components/LiquidityOptimizer";
@@ -65,6 +66,7 @@ export default function DashboardPage() {
   const [disputeModalOpen, setDisputeModalOpen] = useState(false);
   const [disputeTargetInvoice, setDisputeTargetInvoice] = useState<Invoice | null>(null);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [alertSending, setAlertSending] = useState(false);
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
 
@@ -523,6 +525,25 @@ export default function DashboardPage() {
     return json;
   };
 
+  const handleTriggerBellAlerts = async () => {
+    setAlertSending(true);
+    setErrorBanner(null);
+    try {
+      const res = await handleTriggerAlerts();
+      showToast(
+        res.sentCount > 0
+          ? `Sent ${res.sentCount} deadline alert(s) to ${res.recipient} (${res.skippedCount} skipped, ${res.failedCount} failed).`
+          : `All pending deadline alerts already sent (${res.skippedCount} checked).`
+      );
+    } catch (err) {
+      setErrorBanner(
+        err instanceof Error ? err.message : "Failed to dispatch deadline alerts."
+      );
+    } finally {
+      setAlertSending(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB]">
@@ -559,13 +580,14 @@ export default function DashboardPage() {
         taxRegime={taxRegime}
         onTaxRegimeChange={handleTaxRegimeChange}
         alertCount={alertCount}
-        onOpenAlerts={() => setAlertsOpen(true)}
+        alertSending={alertSending}
+        onTriggerBellAlerts={() => void handleTriggerBellAlerts()}
         isSandboxActive={isSandboxActive}
         companyName={company?.name ?? "Sahyadri Mfg Pvt Ltd"}
         onOpenMobileNav={() => setMobileNavOpen(true)}
       />
 
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 pb-20 sm:px-6 lg:px-8">
         {errorBanner && (
           <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
             <div className="flex items-center gap-2">
@@ -596,6 +618,7 @@ export default function DashboardPage() {
             taxRegime={taxRegime}
             taxSlabRate={taxSlabRate}
             asOfDate={asOfDate}
+            actionBusy={actionBusy || sandboxBusy}
             onNavigateTab={setActiveTab}
             onOpenAddInvoice={() => setAddDrawerOpen(true)}
             onOpenSimulator={() => setSimulatorDrawerOpen(true)}
@@ -605,6 +628,8 @@ export default function DashboardPage() {
             }}
             onExportMsme1={handleExportMsme1}
             onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
+            onQuickResolveDispute={(inv) => void handleResolveObjection(inv, asOfDate)}
+            onDownloadAuditNote={handleDownloadAuditNote}
             onViewBreakdown={(inv) => setSelectedInvoiceId(inv.id)}
           />
         )}
@@ -635,13 +660,13 @@ export default function DashboardPage() {
               allocations={summary.allocations}
               fyEndDate={summary.fyEndDate}
               asOfDate={asOfDate}
+              taxSlabRate={taxSlabRate}
+              actionBusy={actionBusy || sandboxBusy}
               selectedInvoiceId={selectedInvoiceId}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
               onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
-              onOpenDisputeModal={(inv) => {
-                setDisputeTargetInvoice(inv);
-                setDisputeModalOpen(true);
-              }}
+              onQuickResolveDispute={(inv) => void handleResolveObjection(inv, asOfDate)}
+              onDownloadAuditNote={handleDownloadAuditNote}
             />
           </div>
         )}
@@ -685,13 +710,13 @@ export default function DashboardPage() {
               allocations={summary.allocations}
               fyEndDate={summary.fyEndDate}
               asOfDate={asOfDate}
+              taxSlabRate={taxSlabRate}
+              actionBusy={actionBusy || sandboxBusy}
               selectedInvoiceId={selectedInvoiceId}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
               onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
-              onOpenDisputeModal={(inv) => {
-                setDisputeTargetInvoice(inv);
-                setDisputeModalOpen(true);
-              }}
+              onQuickResolveDispute={(inv) => void handleResolveObjection(inv, asOfDate)}
+              onDownloadAuditNote={handleDownloadAuditNote}
             />
           </div>
         )}
@@ -768,6 +793,12 @@ export default function DashboardPage() {
         isSandboxActive={isSandboxActive}
         onClose={() => setAlertsOpen(false)}
         onTriggerAlerts={handleTriggerAlerts}
+      />
+
+      <FloatingSandboxPill
+        isSandboxActive={isSandboxActive}
+        isBusy={sandboxBusy}
+        onResetDemo={() => void handleResetSandbox()}
       />
     </div>
   );

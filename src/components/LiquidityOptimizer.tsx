@@ -33,7 +33,7 @@ export function LiquidityOptimizer({
   onChangeRbiOverride,
   onChangeAsOfDate,
 }: LiquidityOptimizerProps) {
-  const maxSlider = Math.max(4000000, Math.ceil(summary.totalPayables / 100000) * 100000);
+  const maxSlider = Math.max(2500000, availableCashBudget);
 
   const totalBarDenom = Math.max(1, summary.totalPayables);
   const payNowAmt = summary.cashAllocated;
@@ -41,7 +41,6 @@ export function LiquidityOptimizer({
   // Derive exact rupee totals per segment from summary + allocations
   const taxFactor = taxSlabRate > 0 ? taxSlabRate / 100 : 0.25168;
   const unfundedPrincipal = Math.round(summary.unfundedTaxExposure / taxFactor);
-  const fullShieldNeed = Math.max(1850000, summary.cashAllocated + unfundedPrincipal);
   const disputedAndPendingPrincipal = Math.max(
     0,
     summary.workingCapitalPreserved
@@ -161,20 +160,39 @@ export function LiquidityOptimizer({
                 className="tabular-nums w-36 rounded-md border border-[#E3E8EE] bg-white px-2.5 py-1 font-mono text-xs text-[#0A2540] focus:border-[#635BFF] focus:outline-none"
               />
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => onChangeBudget(1300000)}
-                className="cursor-pointer rounded border border-[#E3E8EE] bg-white px-2 py-0.5 text-[11px] font-medium text-[#425466] hover:text-[#0A2540]"
+                onClick={() => onChangeBudget(500000)}
+                className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                  availableCashBudget === 500000
+                    ? "border-[#1864F2] bg-[#1864F2]/10 text-[#1864F2]"
+                    : "border-[#E8EEF5] bg-white text-[#4B5563] hover:text-[#111827]"
+                }`}
               >
-                ₹13.0L
+                ₹5L Tight Cash
               </button>
               <button
                 type="button"
-                onClick={() => onChangeBudget(fullShieldNeed)}
-                className="cursor-pointer rounded border border-[#E8EEF5] bg-white px-2 py-0.5 text-[11px] font-medium text-[#1864F2] hover:bg-[#1864F2]/5"
+                onClick={() => onChangeBudget(1300000)}
+                className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                  availableCashBudget === 1300000
+                    ? "border-[#1864F2] bg-[#1864F2]/10 text-[#1864F2]"
+                    : "border-[#E8EEF5] bg-white text-[#4B5563] hover:text-[#111827]"
+                }`}
               >
-                ₹{(fullShieldNeed / 100000).toFixed(1)}L (Full Shield)
+                ₹13L Moderate Cash
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeBudget(2500000)}
+                className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                  availableCashBudget === 2500000
+                    ? "border-[#1864F2] bg-[#1864F2]/10 text-[#1864F2]"
+                    : "border-[#E8EEF5] bg-white text-[#4B5563] hover:text-[#111827]"
+                }`}
+              >
+                ₹25L Full Cash
               </button>
             </div>
           </div>
@@ -190,7 +208,7 @@ export function LiquidityOptimizer({
           <select
             id="tax-slab-select"
             value={
-              [25.168, 25.17, 31.2, 34.944].includes(taxSlabRate)
+              [25.168, 25.17, 31.2, 34.94, 34.944].includes(taxSlabRate)
                 ? String(taxSlabRate)
                 : "custom"
             }
@@ -199,12 +217,12 @@ export function LiquidityOptimizer({
                 onChangeTaxRate(Number(e.target.value));
               }
             }}
-            className="mt-2 w-full rounded-md border border-[#E3E8EE] bg-white px-2.5 py-1.5 text-xs text-[#0A2540] focus:border-[#635BFF] focus:outline-none"
+            className="mt-2 w-full rounded-md border border-[#E3E8EE] bg-white px-2.5 py-1.5 text-xs text-[#0A2540] focus:border-[#1864F2] focus:outline-none"
           >
-            <option value="25.168">25.168% — Domestic Co. (Sec. 115BAA)</option>
-            <option value="25.17">25.170% — Sec. 115BAA (Rounded)</option>
-            <option value="31.2">31.200% — Partnership / LLP (30% + Cess)</option>
-            <option value="34.944">34.944% — Higher Surcharge Slab</option>
+            <option value="25.17">25.17% — Domestic Co. (Sec. 115BAA)</option>
+            <option value="25.168">25.168% — Exact Sec. 115BAA</option>
+            <option value="31.2">31.20% — Partnership / LLP</option>
+            <option value="34.94">34.94% — Higher Surcharge Slab</option>
             <option value="custom">Custom Rate</option>
           </select>
           <div className="mt-2.5 flex items-center justify-between gap-2">
