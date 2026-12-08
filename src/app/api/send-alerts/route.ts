@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp, isSameOriginRequest } from "@/lib/rateLimit";
+import { normalizeDateToIso } from "@/lib/ruleParser";
 import type { RbiBankRate, TaxRegime } from "@/lib/types";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -260,7 +261,9 @@ async function handleSendAlerts(req: Request) {
       .select(
         "id, owner_id, is_sandbox, name, tax_regime, tax_slab_rate, rbi_bank_rate_override"
       )
-      .not("owner_id", "is", null);
+      .not("owner_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(100);
 
     if (compListErr) {
       return NextResponse.json(
@@ -271,10 +274,19 @@ async function handleSendAlerts(req: Request) {
     targetCompanies = (companies ?? []) as CompanyRow[];
   }
 
-  const asOfDate =
+  const rawAsOf =
     typeof body.asOfDate === "string" && DATE_REGEX.test(body.asOfDate.trim())
-      ? body.asOfDate.trim()
-      : new Date().toISOString().slice(0, 10);
+      ? normalizeDateToIso(body.asOfDate.trim())
+      : null;
+
+  if (typeof body.asOfDate === "string" && body.asOfDate.trim() && !rawAsOf) {
+    return NextResponse.json(
+      { error: "Invalid asOfDate calendar date. Expected YYYY-MM-DD." },
+      { status: 400 }
+    );
+  }
+
+  const asOfDate = rawAsOf ?? new Date().toISOString().slice(0, 10);
 
   const overrideRecipient =
     typeof body.recipientEmail === "string" && body.recipientEmail.trim()
@@ -415,6 +427,9 @@ async function handleSendAlerts(req: Request) {
         threeXRbiRate,
       });
 
+      const brevoController = new AbortController();
+      const brevoTimer = setTimeout(() => brevoController.abort(), 8000);
+
       try {
         const brevoRes = await fetch(BREVO_ENDPOINT, {
           method: "POST",
@@ -423,6 +438,7 @@ async function handleSendAlerts(req: Request) {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
+          signal: brevoController.signal,
           body: JSON.stringify({
             sender: {
               name: "MSME Tax-Shield Copilot",
@@ -438,16 +454,24 @@ async function handleSendAlerts(req: Request) {
           const brevoData = (await brevoRes.json().catch(() => ({}))) as {
             messageId?: string;
           };
-          await supabaseAdmin
+          const { error: markSentErr } = await supabaseAdmin
             .from("invoices")
             .update({ [sentCol]: true })
             .eq("id", inv.id);
 
-          sent.push({
-            invoiceNumber: inv.invoice_number,
-            tier,
-            messageId: brevoData.messageId,
-          });
+          if (markSentErr) {
+            failed.push({
+              invoiceNumber: inv.invoice_number,
+              tier,
+              error: `Email dispatched, but failed to persist idempotency flag: ${markSentErr.message}`,
+            });
+          } else {
+            sent.push({
+              invoiceNumber: inv.invoice_number,
+              tier,
+              messageId: brevoData.messageId,
+            });
+          }
         } else {
           const errText = await brevoRes.text().catch(() => "Unknown error");
           await supabaseAdmin
@@ -472,6 +496,8 @@ async function handleSendAlerts(req: Request) {
           tier,
           error: err instanceof Error ? err.message : "Brevo network error",
         });
+      } finally {
+        clearTimeout(brevoTimer);
       }
     }
   }

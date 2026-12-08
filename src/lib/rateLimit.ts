@@ -39,12 +39,17 @@ export function checkRateLimit(params: {
   active.push(now);
   buckets.set(params.key, active);
 
-  // Prevent unbounded memory growth across many unique keys
+  // Bound memory strictly across both expired buckets and active burst keys
   if (buckets.size > 1000) {
     for (const [k, timestamps] of buckets.entries()) {
       if (timestamps.every((t) => t <= cutoff)) {
         buckets.delete(k);
       }
+    }
+    while (buckets.size > 1000) {
+      const oldestKey = buckets.keys().next().value;
+      if (oldestKey === undefined) break;
+      buckets.delete(oldestKey);
     }
   }
 
@@ -60,6 +65,11 @@ export function resetRateLimitStore(): void {
 }
 
 export function getClientIp(req: Request): string {
+  const vercelFwd = req.headers.get("x-vercel-forwarded-for");
+  if (vercelFwd) {
+    const first = vercelFwd.split(",")[0]?.trim();
+    if (first) return first;
+  }
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) {
     const first = fwd.split(",")[0]?.trim();
@@ -73,6 +83,8 @@ export function stripControlChars(input: string): string {
 }
 
 export function isSameOriginRequest(req: Request): boolean {
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return false;
   const origin = req.headers.get("origin");
   if (!origin) return true; // Non-browser clients / Cron / server-side curl
   const host = req.headers.get("host");

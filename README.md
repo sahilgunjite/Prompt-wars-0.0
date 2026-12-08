@@ -2,6 +2,7 @@
 
 **Deterministic MSMED Act Section 15/16 deadline enforcement, Section 37(2)(g)/43B(h) cash-vs-tax knapsack optimization, and audit-ready compliance workflows for Indian B2B finance teams.**
 
+> **Live Deployment:** https://prompt-wars-0-0.vercel.app
 > **Synthetic Data & Legal Disclaimer:** All pre-loaded supplier and invoice records (`Sahyadri Auto Components Pvt. Ltd.`) are **synthetic test data**. Section 16 compound-interest figures, Form MSME-1 CSV exports (`DRAFT PREPARATION EXPORT — NOT AN OFFICIAL MCA FORM MSME-1 FILING`), and Form 3CD Clause 22 notes (`INTERNAL AUDIT WORKING NOTE — NOT AN OFFICIAL FORM 3CD FILING`) are decision-support estimates and not formal legal, tax, or statutory filings.
 
 ---

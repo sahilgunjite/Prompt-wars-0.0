@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Plus } from "lucide-react";
 import { DashboardView } from "@/components/DashboardView";
 import { FloatingSandboxPill } from "@/components/FloatingSandboxPill";
@@ -104,12 +104,34 @@ export default function DashboardPage() {
   const [alertSending, setAlertSending] = useState(false);
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
       setToastMsg((prev) => (prev === msg ? null : prev));
+      toastTimerRef.current = null;
     }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const runGuardedAction = useCallback(async (fn: () => Promise<void>) => {
+    setErrorBanner(null);
+    try {
+      await fn();
+    } catch (err) {
+      setErrorBanner(
+        err instanceof Error ? err.message : "Failed to complete workspace action."
+      );
+    }
   }, []);
 
   const refreshWorkspace = useCallback(async (targetCompanyId: string) => {
@@ -704,8 +726,12 @@ export default function DashboardPage() {
               setDisputeModalOpen(true);
             }}
             onExportMsme1={handleExportMsme1}
-            onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
-            onQuickResolveDispute={(inv) => void handleResolveObjection(inv, asOfDate)}
+            onMarkPaidAndVoucher={(inv) =>
+              void runGuardedAction(() => handleMarkPaidAndVoucher(inv))
+            }
+            onQuickResolveDispute={(inv) =>
+              void runGuardedAction(() => handleResolveObjection(inv, asOfDate))
+            }
             onDownloadAuditNote={handleDownloadAuditNote}
             onViewBreakdown={(inv) => setSelectedInvoiceId(inv.id)}
           />
@@ -742,8 +768,12 @@ export default function DashboardPage() {
               actionBusy={actionBusy || sandboxBusy}
               selectedInvoiceId={selectedInvoiceId}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
-              onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
-              onQuickResolveDispute={(inv) => void handleResolveObjection(inv, asOfDate)}
+              onMarkPaidAndVoucher={(inv) =>
+                void runGuardedAction(() => handleMarkPaidAndVoucher(inv))
+              }
+              onQuickResolveDispute={(inv) =>
+                void runGuardedAction(() => handleResolveObjection(inv, asOfDate))
+              }
               onDownloadAuditNote={handleDownloadAuditNote}
             />
           </div>
@@ -753,7 +783,7 @@ export default function DashboardPage() {
           <VendorsView
             invoices={filteredInvoices}
             isBusy={actionBusy || sandboxBusy}
-            onVerifyVendor={handleVerifyVendor}
+            onVerifyVendor={(inv) => runGuardedAction(() => handleVerifyVendor(inv))}
             onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
           />
         )}
@@ -792,8 +822,12 @@ export default function DashboardPage() {
               actionBusy={actionBusy || sandboxBusy}
               selectedInvoiceId={selectedInvoiceId}
               onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
-              onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
-              onQuickResolveDispute={(inv) => void handleResolveObjection(inv, asOfDate)}
+              onMarkPaidAndVoucher={(inv) =>
+                void runGuardedAction(() => handleMarkPaidAndVoucher(inv))
+              }
+              onQuickResolveDispute={(inv) =>
+                void runGuardedAction(() => handleResolveObjection(inv, asOfDate))
+              }
               onDownloadAuditNote={handleDownloadAuditNote}
             />
           </div>

@@ -281,6 +281,10 @@ CREATE POLICY "defect_objections_delete_authenticated"
   );
 
 -- 8. Hardened Judge Sandbox RPCs (SECURITY DEFINER, explicit auth.uid() guard, is_sandbox isolation)
+CREATE UNIQUE INDEX IF NOT EXISTS uniq_companies_owner_sandbox
+  ON public.companies (owner_id)
+  WHERE is_sandbox = true AND owner_id IS NOT NULL;
+
 CREATE OR REPLACE FUNCTION public.seed_judge_sandbox()
 RETURNS uuid
 LANGUAGE plpgsql
@@ -301,6 +305,9 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Authentication required to seed judge sandbox.';
   END IF;
+
+  -- Serialize concurrent sandbox initialization requests per user
+  PERFORM pg_advisory_xact_lock(hashtext(v_uid::text));
 
   SELECT id
   INTO v_sandbox_company_id

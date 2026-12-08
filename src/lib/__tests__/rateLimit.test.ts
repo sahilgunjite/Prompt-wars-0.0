@@ -68,5 +68,42 @@ describe("rateLimit & sanitization", () => {
       },
     });
     assert.equal(isSameOriginRequest(reqCross), false);
+
+    const reqSecFetchCross = new Request("https://app.example/api/test", {
+      headers: {
+        "sec-fetch-site": "cross-site",
+        host: "app.example",
+      },
+    });
+    assert.equal(isSameOriginRequest(reqSecFetchCross), false);
+
+    const reqVercelIp = new Request("https://app.example/api/test", {
+      headers: {
+        "x-vercel-forwarded-for": "198.51.100.42",
+        "x-forwarded-for": "1.2.3.4",
+      },
+    });
+    assert.equal(getClientIp(reqVercelIp), "198.51.100.42");
+  });
+
+  it("evicts oldest rate-limit buckets cleanly under high-cardinality bursts", () => {
+    resetRateLimitStore();
+    for (let i = 0; i < 1050; i++) {
+      const res = checkRateLimit({
+        key: `burst-${i}`,
+        maxRequests: 5,
+        windowMs: 60_000,
+        nowMs: 1000 + i,
+      });
+      assert.equal(res.allowed, true);
+    }
+    const stillAllowed = checkRateLimit({
+      key: "burst-1049",
+      maxRequests: 5,
+      windowMs: 60_000,
+      nowMs: 3000,
+    });
+    assert.equal(stillAllowed.allowed, true);
+    assert.equal(stillAllowed.remaining, 3);
   });
 });
