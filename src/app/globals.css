@@ -1,17 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #F6F9FC;
+  --bg-canvas: #F5F7FB;
   --bg-surface: #FFFFFF;
-  --ink-primary: #0A2540;
-  --ink-secondary: #425466;
-  --ink-muted: #697386;
-  --border-hairline: #E3E8EE;
-  --accent-indigo: #635BFF;
-  --accent-indigo-hover: #5248E5;
-  --status-emerald: #0E9F6E;
-  --status-amber: #D97706;
-  --status-crimson: #DF1B41;
+  --bg-sidebar: #162038;
+  --ink-primary: #111827;
+  --ink-secondary: #6B7280;
+  --ink-muted: #94A3B8;
+  --border-card: #E8EEF5;
+  --accent-blue: #1864F2;
+  --accent-blue-hover: #1557D0;
 }
 
 @layer base {
@@ -33,15 +31,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.stripe-card {
+.saas-card {
   background-color: #FFFFFF;
-  border: 1px solid #E3E8EE;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px 0 rgba(10, 37, 64, 0.04);
-}
-
-.stripe-hairline {
-  border-color: #E3E8EE;
+  border: 1px solid #E8EEF5;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgba(17, 24, 39, 0.04), 0 1px 2px -1px rgba(17, 24, 39, 0.02);
 }
 
 @media print {

@@ -41,6 +41,7 @@ export function LiquidityOptimizer({
   // Derive exact rupee totals per segment from summary + allocations
   const taxFactor = taxSlabRate > 0 ? taxSlabRate / 100 : 0.25168;
   const unfundedPrincipal = Math.round(summary.unfundedTaxExposure / taxFactor);
+  const fullShieldNeed = Math.max(1850000, summary.cashAllocated + unfundedPrincipal);
   const disputedAndPendingPrincipal = Math.max(
     0,
     summary.workingCapitalPreserved
@@ -51,14 +52,14 @@ export function LiquidityOptimizer({
   const pctPreserved = Math.max(0, 100 - pctPayNow - pctUnfunded);
 
   return (
-    <section className="stripe-card p-5 sm:p-6">
-      <div className="flex flex-col gap-4 border-b border-[#E3E8EE] pb-5 lg:flex-row lg:items-center lg:justify-between">
+    <section className="saas-card p-5 sm:p-6">
+      <div className="flex flex-col gap-4 border-b border-[#E8EEF5] pb-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg font-semibold text-[#0A2540]">
+            <h1 className="text-lg font-bold text-[#111827]">
               Cash-vs-Tax Arbitrage Optimizer (0/1 Knapsack)
             </h1>
-            <span className="inline-flex items-center rounded-full bg-[#635BFF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#635BFF]">
+            <span className="inline-flex items-center rounded-full bg-[#1864F2]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1864F2]">
               Deterministic Sec. 15 / 16 Engine
             </span>
           </div>
@@ -145,7 +146,7 @@ export function LiquidityOptimizer({
             step={25000}
             value={Math.min(maxSlider, availableCashBudget)}
             onChange={(e) => onChangeBudget(Number(e.target.value))}
-            className="mt-3 h-2 w-full cursor-pointer accent-[#635BFF]"
+            className="mt-3 h-2 w-full cursor-pointer accent-[#1864F2]"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -170,10 +171,10 @@ export function LiquidityOptimizer({
               </button>
               <button
                 type="button"
-                onClick={() => onChangeBudget(1850000)}
-                className="cursor-pointer rounded border border-[#E3E8EE] bg-white px-2 py-0.5 text-[11px] font-medium text-[#635BFF] hover:bg-[#635BFF]/5"
+                onClick={() => onChangeBudget(fullShieldNeed)}
+                className="cursor-pointer rounded border border-[#E8EEF5] bg-white px-2 py-0.5 text-[11px] font-medium text-[#1864F2] hover:bg-[#1864F2]/5"
               >
-                ₹18.5L (Full Shield)
+                ₹{(fullShieldNeed / 100000).toFixed(1)}L (Full Shield)
               </button>
             </div>
           </div>
@@ -307,7 +308,7 @@ export function LiquidityOptimizer({
         <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#E3E8EE]">
           <div
             style={{ width: `${pctPayNow}%` }}
-            className="bg-[#635BFF] transition-all duration-300"
+            className="bg-[#1864F2] transition-all duration-300"
             title={`Pay Now: ${formatInr(payNowAmt)}`}
           />
           <div

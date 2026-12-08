@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MSME 45-Day Payment & Tax-Shield Copilot",
+  title: "TaxShield • MSME 45-Day Payment & Tax-Shield Copilot",
   description:
-    "Deterministic MSMED Act Sec. 15/16 deadline engine and Income-tax Sec. 43B(h) / Sec. 37(2)(g) cash-vs-tax arbitrage optimizer.",
+    "Track MSME 45-day statutory payment deadlines, protect Sec. 37(2)(g) / 43B(h) tax deductions, and optimize March 31 cash flow.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#F6F9FC] text-[#0A2540] antialiased selection:bg-[#635BFF]/15 selection:text-[#0A2540]">
+      <body className="min-h-screen bg-[#F5F7FB] text-[#111827] antialiased selection:bg-[#1864F2]/15 selection:text-[#111827]">
         {children}
       </body>
     </html>

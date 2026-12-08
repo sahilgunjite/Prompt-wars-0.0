@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, ChevronRight, Clock, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { diffDaysIso } from "@/lib/arbitrage";
 import { formatInr, formatShortDate } from "@/lib/formatters";
 import type { AllocationCategory, Invoice, InvoiceAllocation } from "@/lib/types";
+import { InvoiceActionsMenu } from "./InvoiceActionsMenu";
 
 export type LedgerFilter =
   | "all"
@@ -20,16 +21,18 @@ interface InvoiceLedgerTableProps {
   asOfDate: string;
   selectedInvoiceId: string | null;
   onSelectInvoice: (invoice: Invoice) => void;
+  onMarkPaidAndVoucher: (invoice: Invoice) => void;
+  onOpenDisputeModal: (invoice: Invoice) => void;
 }
 
 const CATEGORY_STYLES: Record<AllocationCategory, string> = {
-  "Pay Now": "border-[#635BFF]/30 bg-[#635BFF]/10 text-[#635BFF]",
-  "Unfunded Risk": "border-red-200 bg-red-50 text-[#DF1B41]",
-  "Safe to Defer": "border-emerald-200 bg-emerald-50 text-emerald-700",
-  Exempt: "border-[#E3E8EE] bg-[#F6F9FC] text-[#425466]",
-  Disputed: "border-amber-200 bg-amber-50 text-amber-800",
-  "Pending Verification": "border-amber-200 bg-amber-50 text-amber-800",
-  Paid: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  "Pay Now": "bg-blue-50 text-[#1864F2] ring-1 ring-blue-200/70",
+  "Unfunded Risk": "bg-red-50 text-red-600 ring-1 ring-red-200/70",
+  "Safe to Defer": "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70",
+  Exempt: "bg-slate-100 text-slate-600 ring-1 ring-slate-200/80",
+  Disputed: "bg-blue-50 text-[#1864F2] ring-1 ring-blue-200/70",
+  "Pending Verification": "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70",
+  Paid: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70",
 };
 
 function renderUdyamBadge(inv: Invoice) {
@@ -46,7 +49,7 @@ function renderUdyamBadge(inv: Invoice) {
   }
   if (v.supplier_eligibility_status === "Not_Eligible") {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#697386]">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B7280]">
         <CheckCircle2 className="h-3 w-3" />
         Exempt ({v.enterprise_tier} • {v.activity_type})
       </span>
@@ -56,14 +59,14 @@ function renderUdyamBadge(inv: Invoice) {
     return (
       <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
         <ShieldAlert className="h-3 w-3" />
-        Historical Status Review
+        Historical Review
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
       <AlertCircle className="h-3 w-3" />
-      {v.udyam_format_valid ? "Format Valid — Unverified" : "Udyam Pending Verification"}
+      {v.udyam_format_valid ? "Format Valid — Unverified" : "Pending Verification"}
     </span>
   );
 }
@@ -75,6 +78,8 @@ export function InvoiceLedgerTable({
   asOfDate,
   selectedInvoiceId,
   onSelectInvoice,
+  onMarkPaidAndVoucher,
+  onOpenDisputeModal,
 }: InvoiceLedgerTableProps) {
   const [filter, setFilter] = useState<LedgerFilter>("all");
 
@@ -121,7 +126,9 @@ export function InvoiceLedgerTable({
       id: "overridden",
       label: "Contract Overridden",
       count: invoices.filter(
-        (i) => (i.has_written_agreement && i.agreed_credit_days > 45) || !i.has_written_agreement
+        (i) =>
+          (i.has_written_agreement && i.agreed_credit_days > 45) ||
+          !i.has_written_agreement
       ).length,
     },
     {
@@ -139,14 +146,14 @@ export function InvoiceLedgerTable({
   ];
 
   return (
-    <section className="stripe-card overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-[#E3E8EE] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <section className="saas-card overflow-hidden">
+      <div className="flex flex-col gap-3 border-b border-[#E8EEF5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-semibold text-[#0A2540]">
-            Statutory Payables Ledger
+          <h2 className="text-base font-semibold text-[#111827]">
+            All MSME &amp; Vendor Invoices
           </h2>
-          <p className="text-xs text-[#697386]">
-            Click any row to inspect the Sec. 2(b) / Sec. 15 Legal State Machine, log/resolve defect objections, or settle invoices.
+          <p className="text-xs text-[#6B7280]">
+            Click any row for its full legal timeline, or use Actions to settle or dispute.
           </p>
         </div>
 
@@ -156,14 +163,14 @@ export function InvoiceLedgerTable({
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 filter === tab.id
-                  ? "border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF]"
-                  : "border-[#E3E8EE] bg-white text-[#425466] hover:bg-[#F6F9FC]"
+                  ? "border-[#1864F2] bg-[#1864F2]/10 text-[#1864F2]"
+                  : "border-[#E8EEF5] bg-white text-[#6B7280] hover:bg-[#F5F7FB]"
               }`}
             >
               {tab.label}
-              <span className="tabular-nums rounded-full bg-white/80 px-1.5 py-0.2 text-[10px] font-semibold">
+              <span className="tabular-nums rounded-full bg-white px-1.5 text-[10px] font-semibold">
                 {tab.count}
               </span>
             </button>
@@ -172,25 +179,25 @@ export function InvoiceLedgerTable({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="px-6 py-12 text-center text-sm text-[#697386]">
-          No invoices match the selected filter.
+        <div className="px-6 py-12 text-center text-sm text-[#6B7280]">
+          No invoices match your search or selected filter.
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse text-left">
+          <table className="w-full min-w-[840px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E3E8EE] bg-[#F6F9FC] text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
-                <th className="px-5 py-3">Vendor & Udyam</th>
-                <th className="px-4 py-3">Invoice #</th>
+              <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB]/80 text-xs font-semibold text-[#6B7280]">
+                <th className="px-5 py-3">#</th>
+                <th className="px-4 py-3">Vendor &amp; Udyam</th>
+                <th className="px-4 py-3">Accepted</th>
+                <th className="px-4 py-3">Legal Due Date</th>
                 <th className="px-4 py-3 text-right">Amount</th>
-                <th className="px-4 py-3">Sec. 15 Rule Applied</th>
-                <th className="px-4 py-3">Statutory Deadline</th>
-                <th className="px-4 py-3 text-right">Est. Tax Impact</th>
-                <th className="px-4 py-3">Decision</th>
-                <th className="px-3 py-3" />
+                <th className="px-4 py-3 text-right">Tax Impact</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E3E8EE] text-sm">
+            <tbody className="divide-y divide-[#E8EEF5] text-xs">
               {filtered.map((inv) => {
                 const alloc = allocations[inv.id];
                 const isSelected = inv.id === selectedInvoiceId;
@@ -205,17 +212,31 @@ export function InvoiceLedgerTable({
                   <tr
                     key={inv.id}
                     onClick={() => onSelectInvoice(inv)}
-                    className={`cursor-pointer transition hover:bg-[#F8FAFC] ${
-                      isSelected ? "bg-[#635BFF]/[0.04]" : "bg-white"
+                    className={`cursor-pointer transition hover:bg-[#F5F7FB]/70 ${
+                      isSelected ? "bg-[#1864F2]/[0.04]" : "bg-white"
                     }`}
                   >
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-[#0A2540]">
-                        {inv.vendor?.name ?? "Unknown Vendor"}
+                    <td className="px-5 py-3.5 font-mono font-semibold text-[#111827]">
+                      {inv.invoice_number}
+                    </td>
+
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold text-[#111827]">
+                          {inv.vendor?.name ?? "Unknown Vendor"}
+                        </span>
+                        {isOverridden && (
+                          <span
+                            title={inv.rule_applied_note ?? "Sec. 15 statutory cap applied"}
+                            className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
+                          >
+                            45d Cap
+                          </span>
+                        )}
                       </div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2">
                         {inv.vendor?.udyam_number && (
-                          <span className="font-mono text-[11px] text-[#697386]">
+                          <span className="font-mono text-[11px] text-[#6B7280]">
                             {inv.vendor.udyam_number}
                           </span>
                         )}
@@ -223,40 +244,24 @@ export function InvoiceLedgerTable({
                       </div>
                     </td>
 
-                    <td className="px-4 py-3.5 font-mono text-xs font-medium text-[#0A2540]">
-                      {inv.invoice_number}
-                    </td>
-
-                    <td className="tabular-nums px-4 py-3.5 text-right font-medium text-[#0A2540]">
-                      {formatInr(Number(inv.amount))}
-                    </td>
-
-                    <td className="px-4 py-3.5">
-                      <span
-                        className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${
-                          isOverridden
-                            ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
-                            : "bg-[#F6F9FC] text-[#425466]"
-                        }`}
-                      >
-                        {inv.rule_applied_note ?? "Pending Calculation"}
-                      </span>
+                    <td className="px-4 py-3.5 text-[#6B7280]">
+                      {inv.acceptance_date ? formatShortDate(inv.acceptance_date) : "Paused"}
                     </td>
 
                     <td className="px-4 py-3.5">
                       {inv.final_statutory_payment_deadline ? (
                         <div>
-                          <div className="font-mono text-xs font-medium text-[#0A2540]">
+                          <div className="font-semibold text-[#111827]">
                             {formatShortDate(inv.final_statutory_payment_deadline)}
                           </div>
                           {inv.status === "Pending" && daysLeft !== null && (
                             <div
                               className={`tabular-nums mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium ${
                                 daysLeft < 0
-                                  ? "text-[#DF1B41]"
+                                  ? "text-red-600"
                                   : daysLeft <= 7
-                                    ? "text-amber-700"
-                                    : "text-[#697386]"
+                                    ? "text-amber-600"
+                                    : "text-[#6B7280]"
                               }`}
                             >
                               <Clock className="h-3 w-3" />
@@ -267,13 +272,17 @@ export function InvoiceLedgerTable({
                           )}
                         </div>
                       ) : (
-                        <span className="text-xs font-medium text-amber-700">
-                          Paused (Sec. 2(b) Dispute)
+                        <span className="font-medium text-[#1864F2]">
+                          Pending Defect Fix
                         </span>
                       )}
                     </td>
 
-                    <td className="tabular-nums px-4 py-3.5 text-right text-xs font-semibold text-[#0A2540]">
+                    <td className="tabular-nums px-4 py-3.5 text-right font-semibold text-[#111827]">
+                      {formatInr(Number(inv.amount))}
+                    </td>
+
+                    <td className="tabular-nums px-4 py-3.5 text-right font-semibold text-[#111827]">
                       {alloc && alloc.estimatedTaxImpact > 0
                         ? formatInr(alloc.estimatedTaxImpact)
                         : "—"}
@@ -282,7 +291,7 @@ export function InvoiceLedgerTable({
                     <td className="px-4 py-3.5">
                       {alloc && (
                         <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                             CATEGORY_STYLES[alloc.category]
                           }`}
                         >
@@ -291,8 +300,13 @@ export function InvoiceLedgerTable({
                       )}
                     </td>
 
-                    <td className="px-3 py-3.5 text-right text-[#697386]">
-                      <ChevronRight className="h-4 w-4" />
+                    <td className="px-4 py-3.5 text-right">
+                      <InvoiceActionsMenu
+                        invoice={inv}
+                        onMarkPaidAndVoucher={onMarkPaidAndVoucher}
+                        onOpenDisputeModal={onOpenDisputeModal}
+                        onViewBreakdown={onSelectInvoice}
+                      />
                     </td>
                   </tr>
                 );

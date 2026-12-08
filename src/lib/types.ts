@@ -155,3 +155,20 @@ export interface InvoiceAllocation {
   interest: InterestBreakdown;
   funded: boolean;
 }
+
+export interface VerifiedInvoiceSubmission {
+  vendorName: string;
+  udyamNumber: string | null;
+  udyamRegistrationDate: string | null;
+  enterpriseTier: EnterpriseTier;
+  activityType: ActivityType;
+  udyamVerified: boolean;
+  invoiceNumber: string;
+  amount: number;
+  deliveryDate: string;
+  hasWrittenAgreement: boolean;
+  agreedCreditDays: number;
+  hasDefectObjection: boolean;
+  defectObjectionDate: string | null;
+  defectReason: string | null;
+}

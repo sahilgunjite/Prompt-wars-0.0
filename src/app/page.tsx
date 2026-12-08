@@ -1,18 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Plus } from "lucide-react";
+import { AddInvoiceDrawer } from "@/components/AddInvoiceDrawer";
 import { AlertPreviewModal } from "@/components/AlertPreviewModal";
+import { ComplianceReportsView } from "@/components/ComplianceReportsView";
+import { DashboardView } from "@/components/DashboardView";
 import { InvoiceAuditDrawer } from "@/components/InvoiceAuditDrawer";
 import { InvoiceLedgerTable } from "@/components/InvoiceLedgerTable";
 import { LiquidityOptimizer } from "@/components/LiquidityOptimizer";
-import {
-  ParseInvoiceModal,
-  type VerifiedInvoiceSubmission,
-} from "@/components/ParseInvoiceModal";
-import { TopNavBar } from "@/components/TopNavBar";
+import { QualityDisputeModal } from "@/components/QualityDisputeModal";
+import { type NavTab, SidebarNav } from "@/components/SidebarNav";
+import { TaxSimulatorDrawer } from "@/components/TaxSimulatorDrawer";
+import { TopBar } from "@/components/TopBar";
+import { VendorsView } from "@/components/VendorsView";
 import {
   DEFAULT_DEMO_AS_OF_DATE,
+  diffDaysIso,
   runLiquidityArbitrage,
 } from "@/lib/arbitrage";
 import {
@@ -27,9 +31,19 @@ import {
   resetJudgeSandboxWorkspace,
 } from "@/lib/judgeAuth";
 import { getSupabaseClient } from "@/lib/supabaseClient";
-import type { Company, Invoice, RbiBankRate, TaxRegime } from "@/lib/types";
+import type {
+  Company,
+  Invoice,
+  RbiBankRate,
+  TaxRegime,
+  VerifiedInvoiceSubmission,
+} from "@/lib/types";
 
 export default function DashboardPage() {
+  const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [company, setCompany] = useState<Company | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [rbiRates, setRbiRates] = useState<RbiBankRate[]>([]);
@@ -44,9 +58,12 @@ export default function DashboardPage() {
   const [rbiOverrideRate, setRbiOverrideRate] = useState<number | null>(null);
   const [asOfDate, setAsOfDate] = useState<string>(DEFAULT_DEMO_AS_OF_DATE);
 
-  // Modals & Drawers
+  // Drawers & Modals
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
-  const [parserOpen, setParserOpen] = useState(false);
+  const [addDrawerOpen, setAddDrawerOpen] = useState(false);
+  const [simulatorDrawerOpen, setSimulatorDrawerOpen] = useState(false);
+  const [disputeModalOpen, setDisputeModalOpen] = useState(false);
+  const [disputeTargetInvoice, setDisputeTargetInvoice] = useState<Invoice | null>(null);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const [sandboxBusy, setSandboxBusy] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
@@ -101,9 +118,7 @@ export default function DashboardPage() {
       } catch (err) {
         if (active) {
           setErrorBanner(
-            err instanceof Error
-              ? err.message
-              : "Failed to load compliance workspace."
+            err instanceof Error ? err.message : "Failed to load compliance workspace."
           );
         }
       } finally {
@@ -131,7 +146,7 @@ export default function DashboardPage() {
     try {
       const res = await ensureJudgeSandbox();
       await refreshWorkspace(res.companyId);
-      showToast("Isolated Judge Sandbox launched with Row Level Security.");
+      showToast("Editable Judge Sandbox activated (Isolated RLS).");
       return { companyId: res.companyId, accessToken: res.accessToken };
     } finally {
       setSandboxBusy(false);
@@ -196,6 +211,17 @@ export default function DashboardPage() {
     void persistCompanyPatch({ rbi_bank_rate_override: val });
   };
 
+  const filteredInvoices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return invoices;
+    return invoices.filter(
+      (inv) =>
+        inv.invoice_number.toLowerCase().includes(q) ||
+        (inv.vendor?.name ?? "").toLowerCase().includes(q) ||
+        (inv.vendor?.udyam_number ?? "").toLowerCase().includes(q)
+    );
+  }, [invoices, searchQuery]);
+
   const summary = useMemo(
     () =>
       runLiquidityArbitrage({
@@ -217,6 +243,22 @@ export default function DashboardPage() {
       asOfDate,
     ]
   );
+
+  const alertCount = useMemo(() => {
+    return invoices.filter((inv) => {
+      if (
+        inv.status !== "Pending" ||
+        !inv.vendor?.is_43bh_eligible ||
+        !inv.final_statutory_payment_deadline
+      ) {
+        return false;
+      }
+      const daysLeft = diffDaysIso(asOfDate, inv.final_statutory_payment_deadline);
+      if (daysLeft <= 5 && !inv.alert_5d_sent) return true;
+      if (daysLeft > 5 && daysLeft <= 15 && !inv.alert_15d_sent) return true;
+      return false;
+    }).length;
+  }, [invoices, asOfDate]);
 
   const selectedInvoice = useMemo(
     () => invoices.find((i) => i.id === selectedInvoiceId) ?? null,
@@ -260,13 +302,11 @@ export default function DashboardPage() {
         reason,
       });
 
-      if (error) {
-        throw new Error(error.message);
-      }
+      if (error) throw new Error(error.message);
 
       await refreshWorkspace(ctx.companyId);
-      setSelectedInvoiceId(targetInvId);
-      showToast(`Defect objection logged for ${invoice.invoice_number}.`);
+      if (selectedInvoiceId) setSelectedInvoiceId(targetInvId);
+      showToast(`Quality dispute logged for ${invoice.invoice_number}.`);
     } finally {
       setActionBusy(false);
     }
@@ -301,9 +341,9 @@ export default function DashboardPage() {
       }
 
       await refreshWorkspace(ctx.companyId);
-      setSelectedInvoiceId(targetInvId);
+      if (selectedInvoiceId) setSelectedInvoiceId(targetInvId);
       showToast(
-        `Defect resolved for ${invoice.invoice_number}; statutory deadline recalculated.`
+        `Quality dispute resolved for ${invoice.invoice_number}; due date updated.`
       );
     } finally {
       setActionBusy(false);
@@ -325,11 +365,37 @@ export default function DashboardPage() {
       if (error) throw new Error(error.message);
 
       await refreshWorkspace(ctx.companyId);
-      setSelectedInvoiceId(targetInvId);
-      showToast(`Invoice ${invoice.invoice_number} marked settled.`);
+      if (selectedInvoiceId) setSelectedInvoiceId(targetInvId);
+      showToast(`Invoice ${invoice.invoice_number} marked Paid.`);
     } finally {
       setActionBusy(false);
     }
+  };
+
+  const handleDownloadAuditNote = useCallback(
+    (inv: Invoice) => {
+      const note = buildForm3CdClause22AuditNote({
+        company,
+        invoice: inv,
+        allocation: summary.allocations[inv.id],
+        taxRegime,
+        taxSlabRate,
+        fyEndDate: summary.fyEndDate,
+        asOfDate,
+      });
+      triggerTextDownload(
+        `Form_3CD_Clause22_Working_Note_${inv.invoice_number}.txt`,
+        note,
+        "text/plain;charset=utf-8"
+      );
+      showToast(`Downloaded Form 3CD Clause 22 voucher for ${inv.invoice_number}.`);
+    },
+    [company, summary, taxRegime, taxSlabRate, asOfDate, showToast]
+  );
+
+  const handleMarkPaidAndVoucher = async (invoice: Invoice) => {
+    await handleMarkSettled(invoice, asOfDate);
+    handleDownloadAuditNote({ ...invoice, status: "Paid", paid_date: asOfDate });
   };
 
   const handleVerifyVendor = async (invoice: Invoice) => {
@@ -359,8 +425,8 @@ export default function DashboardPage() {
       if (error) throw new Error(error.message);
 
       await refreshWorkspace(ctx.companyId);
-      setSelectedInvoiceId(targetInvId);
-      showToast(`Vendor ${invoice.vendor.name} verified as Eligible.`);
+      if (selectedInvoiceId) setSelectedInvoiceId(targetInvId);
+      showToast(`Vendor ${invoice.vendor.name} verified on Udyam.`);
     } finally {
       setActionBusy(false);
     }
@@ -414,25 +480,25 @@ export default function DashboardPage() {
         throw new Error(iErr?.message ?? "Failed to create invoice record.");
       }
 
-      if (payload.hasDefectObjection && payload.defectObjectionDate) {
-        const { error: oErr } = await supabase.from("defect_objections").insert({
-          company_id: ctx.companyId,
-          invoice_id: invRow.id,
-          objection_date: payload.defectObjectionDate,
-          reason:
-            payload.defectReason ?? "Written quality defect objection logged.",
-        });
-        if (oErr) {
-          throw new Error(oErr.message);
-        }
-      }
-
       await refreshWorkspace(ctx.companyId);
-      setSelectedInvoiceId(invRow.id);
       showToast(`Saved ${payload.invoiceNumber} to statutory ledger.`);
     } finally {
       setActionBusy(false);
     }
+  };
+
+  const handleExportMsme1 = () => {
+    const csv = buildFormMsme1Csv({
+      companyName: company?.name ?? "Sahyadri Auto Components Pvt. Ltd.",
+      invoices,
+      asOfDate,
+    });
+    triggerTextDownload(
+      "Form_MSME1_HalfYearly_Draft.csv",
+      csv,
+      "text/csv;charset=utf-8"
+    );
+    showToast("Downloaded Form_MSME1_HalfYearly_Draft.csv.");
   };
 
   const handleTriggerAlerts = async (recipientOverride?: string) => {
@@ -451,7 +517,7 @@ export default function DashboardPage() {
     });
     const json = await res.json();
     if (!res.ok) {
-      throw new Error(json.error ?? "Failed to send Brevo alerts.");
+      throw new Error(json.error ?? "Failed to send deadline alerts.");
     }
     await refreshWorkspace(ctx.companyId);
     return json;
@@ -459,46 +525,49 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F9FC]">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-[#425466]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#635BFF]" />
-          Loading MSME Statutory Ledger...
+      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB]">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-[#6B7280]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#1864F2]" />
+          Loading TaxShield Workspace...
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F9FC]">
-      <TopNavBar
-        companyName={company?.name ?? "Sahyadri Auto Components Pvt. Ltd."}
-        taxRegime={taxRegime}
+    <div className="min-h-screen bg-[#F5F7FB] lg:pl-60">
+      <SidebarNav
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
         isSandboxActive={isSandboxActive}
         sandboxBusy={sandboxBusy}
         onLaunchSandbox={() => void handleLaunchSandbox()}
         onResetSandbox={() => void handleResetSandbox()}
-        onOpenAlerts={() => setAlertsOpen(true)}
-        onExportMsme1={() => {
-          const csv = buildFormMsme1Csv({
-            companyName: company?.name ?? "Sahyadri Auto Components Pvt. Ltd.",
-            invoices,
-            asOfDate,
-          });
-          triggerTextDownload(
-            "Form_MSME1_HalfYearly_Draft.csv",
-            csv,
-            "text/csv;charset=utf-8"
-          );
-          showToast(
-            "Downloaded Form_MSME1_HalfYearly_Draft.csv (draft preparation export)."
-          );
-        }}
-        onOpenParser={() => setParserOpen(true)}
+        onOpenLegalGuide={() => setActiveTab("reports")}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
       />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <TopBar
+        searchQuery={searchQuery}
+        onSearchChange={(q) => {
+          setSearchQuery(q);
+          if (q.trim() && activeTab === "dashboard") {
+            setActiveTab("invoices");
+          }
+        }}
+        taxRegime={taxRegime}
+        onTaxRegimeChange={handleTaxRegimeChange}
+        alertCount={alertCount}
+        onOpenAlerts={() => setAlertsOpen(true)}
+        isSandboxActive={isSandboxActive}
+        companyName={company?.name ?? "Sahyadri Mfg Pvt Ltd"}
+        onOpenMobileNav={() => setMobileNavOpen(true)}
+      />
+
+      <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
         {errorBanner && (
-          <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-[#DF1B41]">
+          <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>{errorBanner}</span>
@@ -514,35 +583,166 @@ export default function DashboardPage() {
         )}
 
         {toastMsg && (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+          <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>{toastMsg}</span>
           </div>
         )}
 
-        <LiquidityOptimizer
-          availableCashBudget={availableCashBudget}
-          taxSlabRate={taxSlabRate}
-          taxRegime={taxRegime}
-          rbiOverrideRate={rbiOverrideRate}
-          asOfDate={asOfDate}
-          summary={summary}
-          onChangeBudget={handleBudgetChange}
-          onChangeTaxRate={handleTaxRateChange}
-          onChangeTaxRegime={handleTaxRegimeChange}
-          onChangeRbiOverride={handleRbiOverrideChange}
-          onChangeAsOfDate={setAsOfDate}
-        />
+        {activeTab === "dashboard" && (
+          <DashboardView
+            invoices={filteredInvoices}
+            summary={summary}
+            taxRegime={taxRegime}
+            taxSlabRate={taxSlabRate}
+            asOfDate={asOfDate}
+            onNavigateTab={setActiveTab}
+            onOpenAddInvoice={() => setAddDrawerOpen(true)}
+            onOpenSimulator={() => setSimulatorDrawerOpen(true)}
+            onOpenDisputeModal={(inv) => {
+              setDisputeTargetInvoice(inv ?? null);
+              setDisputeModalOpen(true);
+            }}
+            onExportMsme1={handleExportMsme1}
+            onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
+            onViewBreakdown={(inv) => setSelectedInvoiceId(inv.id)}
+          />
+        )}
 
-        <InvoiceLedgerTable
-          invoices={invoices}
-          allocations={summary.allocations}
-          fyEndDate={summary.fyEndDate}
-          asOfDate={asOfDate}
-          selectedInvoiceId={selectedInvoiceId}
-          onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
-        />
+        {activeTab === "invoices" && (
+          <div className="space-y-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-[#111827]">
+                  Invoices
+                </h1>
+                <p className="mt-0.5 text-sm text-[#6B7280]">
+                  Full searchable ledger with Sec. 15 statutory caps and Sec. 2(b) dispute tracking
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddDrawerOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1864F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1557D0]"
+              >
+                <Plus className="h-4 w-4" />
+                Add Invoice
+              </button>
+            </div>
+
+            <InvoiceLedgerTable
+              invoices={filteredInvoices}
+              allocations={summary.allocations}
+              fyEndDate={summary.fyEndDate}
+              asOfDate={asOfDate}
+              selectedInvoiceId={selectedInvoiceId}
+              onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+              onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
+              onOpenDisputeModal={(inv) => {
+                setDisputeTargetInvoice(inv);
+                setDisputeModalOpen(true);
+              }}
+            />
+          </div>
+        )}
+
+        {activeTab === "vendors" && (
+          <VendorsView
+            invoices={filteredInvoices}
+            isBusy={actionBusy || sandboxBusy}
+            onVerifyVendor={handleVerifyVendor}
+            onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+          />
+        )}
+
+        {activeTab === "optimizer" && (
+          <div className="space-y-5">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-[#111827]">
+                Tax Optimizer
+              </h1>
+              <p className="mt-0.5 text-sm text-[#6B7280]">
+                Interactive March 31 Cash-vs-Tax Arbitrage Simulator (0/1 Knapsack)
+              </p>
+            </div>
+
+            <LiquidityOptimizer
+              availableCashBudget={availableCashBudget}
+              taxSlabRate={taxSlabRate}
+              taxRegime={taxRegime}
+              rbiOverrideRate={rbiOverrideRate}
+              asOfDate={asOfDate}
+              summary={summary}
+              onChangeBudget={handleBudgetChange}
+              onChangeTaxRate={handleTaxRateChange}
+              onChangeTaxRegime={handleTaxRegimeChange}
+              onChangeRbiOverride={handleRbiOverrideChange}
+              onChangeAsOfDate={setAsOfDate}
+            />
+
+            <InvoiceLedgerTable
+              invoices={filteredInvoices}
+              allocations={summary.allocations}
+              fyEndDate={summary.fyEndDate}
+              asOfDate={asOfDate}
+              selectedInvoiceId={selectedInvoiceId}
+              onSelectInvoice={(inv) => setSelectedInvoiceId(inv.id)}
+              onMarkPaidAndVoucher={(inv) => void handleMarkPaidAndVoucher(inv)}
+              onOpenDisputeModal={(inv) => {
+                setDisputeTargetInvoice(inv);
+                setDisputeModalOpen(true);
+              }}
+            />
+          </div>
+        )}
+
+        {activeTab === "reports" && (
+          <ComplianceReportsView
+            invoices={invoices}
+            taxRegime={taxRegime}
+            asOfDate={asOfDate}
+            onExportMsme1={handleExportMsme1}
+            onDownloadAuditNote={handleDownloadAuditNote}
+          />
+        )}
       </main>
+
+      <AddInvoiceDrawer
+        isOpen={addDrawerOpen}
+        isSaving={actionBusy || sandboxBusy}
+        onClose={() => setAddDrawerOpen(false)}
+        onSaveInvoice={handleSaveParsedInvoice}
+      />
+
+      <TaxSimulatorDrawer
+        isOpen={simulatorDrawerOpen}
+        onClose={() => setSimulatorDrawerOpen(false)}
+        invoices={invoices}
+        availableCashBudget={availableCashBudget}
+        taxSlabRate={taxSlabRate}
+        taxRegime={taxRegime}
+        rbiOverrideRate={rbiOverrideRate}
+        asOfDate={asOfDate}
+        summary={summary}
+        onChangeBudget={handleBudgetChange}
+        onChangeTaxRate={handleTaxRateChange}
+        onChangeTaxRegime={handleTaxRegimeChange}
+        onChangeRbiOverride={handleRbiOverrideChange}
+        onChangeAsOfDate={setAsOfDate}
+      />
+
+      <QualityDisputeModal
+        isOpen={disputeModalOpen}
+        invoices={invoices}
+        initialInvoice={disputeTargetInvoice}
+        isBusy={actionBusy || sandboxBusy}
+        onClose={() => {
+          setDisputeModalOpen(false);
+          setDisputeTargetInvoice(null);
+        }}
+        onLogObjection={handleLogObjection}
+        onResolveObjection={handleResolveObjection}
+      />
 
       <InvoiceAuditDrawer
         invoice={selectedInvoice}
@@ -557,32 +757,7 @@ export default function DashboardPage() {
         onResolveObjection={handleResolveObjection}
         onMarkSettled={handleMarkSettled}
         onVerifyVendor={handleVerifyVendor}
-        onDownloadAuditNote={(inv) => {
-          const note = buildForm3CdClause22AuditNote({
-            company,
-            invoice: inv,
-            allocation: summary.allocations[inv.id],
-            taxRegime,
-            taxSlabRate,
-            fyEndDate: summary.fyEndDate,
-            asOfDate,
-          });
-          triggerTextDownload(
-            `Form_3CD_Clause22_Working_Note_${inv.invoice_number}.txt`,
-            note,
-            "text/plain;charset=utf-8"
-          );
-          showToast(
-            `Downloaded internal audit working note for ${inv.invoice_number}.`
-          );
-        }}
-      />
-
-      <ParseInvoiceModal
-        isOpen={parserOpen}
-        isSaving={actionBusy || sandboxBusy}
-        onClose={() => setParserOpen(false)}
-        onSaveInvoice={handleSaveParsedInvoice}
+        onDownloadAuditNote={handleDownloadAuditNote}
       />
 
       <AlertPreviewModal
