@@ -1,6 +1,13 @@
 "use client";
 
-import { AlertTriangle, ExternalLink, Info, ShieldCheck, TrendingUp, Wallet } from "lucide-react";
+import {
+  AlertTriangle,
+  ExternalLink,
+  Info,
+  ShieldCheck,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import type { ArbitrageSummary } from "@/lib/arbitrage";
 import { DEFAULT_DEMO_AS_OF_DATE } from "@/lib/arbitrage";
 import { formatInr, formatShortDate } from "@/lib/formatters";
@@ -41,13 +48,13 @@ export function LiquidityOptimizer({
   // Derive exact rupee totals per segment from summary + allocations
   const taxFactor = taxSlabRate > 0 ? taxSlabRate / 100 : 0.25168;
   const unfundedPrincipal = Math.round(summary.unfundedTaxExposure / taxFactor);
-  const disputedAndPendingPrincipal = Math.max(
-    0,
-    summary.workingCapitalPreserved
-  );
+  const disputedAndPendingPrincipal = Math.max(0, summary.workingCapitalPreserved);
 
   const pctPayNow = Math.min(100, (payNowAmt / totalBarDenom) * 100);
-  const pctUnfunded = Math.min(100 - pctPayNow, (unfundedPrincipal / totalBarDenom) * 100);
+  const pctUnfunded = Math.min(
+    100 - pctPayNow,
+    (unfundedPrincipal / totalBarDenom) * 100
+  );
   const pctPreserved = Math.max(0, 100 - pctPayNow - pctUnfunded);
 
   return (
@@ -98,7 +105,10 @@ export function LiquidityOptimizer({
           </div>
 
           <div className="flex items-center gap-1.5 rounded-lg border border-[#E3E8EE] bg-white px-2.5 py-1">
-            <label htmlFor="as-of-date" className="text-[11px] font-medium text-[#697386]">
+            <label
+              htmlFor="as-of-date"
+              className="text-[11px] font-medium text-[#697386]"
+            >
               As-Of:
             </label>
             <input
@@ -353,8 +363,8 @@ export function LiquidityOptimizer({
             {formatInr(summary.estimatedTaxImpactProtected)}
           </p>
           <p className="mt-1 text-[11px] text-[#697386]">
-            Timing deduction preserved by funding {formatInr(summary.cashAllocated)} (cash left:{" "}
-            {formatInr(summary.cashRemaining)}).
+            Timing deduction preserved by funding {formatInr(summary.cashAllocated)} (cash
+            left: {formatInr(summary.cashRemaining)}).
           </p>
         </div>
 
@@ -375,7 +385,8 @@ export function LiquidityOptimizer({
             {formatInr(summary.unfundedTaxExposure)}
           </p>
           <p className="mt-1 text-[11px] text-[#697386]">
-            Potential tax deduction deferred to payment year if pre-{formatShortDate(summary.fyEndDate)} bills remain unpaid.
+            Potential tax deduction deferred to payment year if pre-
+            {formatShortDate(summary.fyEndDate)} bills remain unpaid.
           </p>
         </div>
 
@@ -388,7 +399,8 @@ export function LiquidityOptimizer({
             {formatInr(summary.workingCapitalPreserved)}
           </p>
           <p className="mt-1 text-[11px] text-[#697386]">
-            Safe-to-defer April/May maturities, disputed Sec. 2(b) bills, and exempt suppliers.
+            Safe-to-defer April/May maturities, disputed Sec. 2(b) bills, and exempt
+            suppliers.
           </p>
         </div>
 
@@ -417,8 +429,10 @@ export function LiquidityOptimizer({
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#635BFF]" />
         <span>
           <strong>Compliance Note:</strong> Tax figures represent timing deferral under{" "}
-          {taxRegime === "ITA_1961_43BH" ? "Sec. 43B(h)" : "Sec. 37(2)(g) & Sec. 37(3)"} (not permanent loss), whereas Sec. 16 compound interest is{" "}
-          <strong>permanently disallowed under Sec. 23</strong> and is an estimate subject to MSEFC review. Demo data is synthetic.
+          {taxRegime === "ITA_1961_43BH" ? "Sec. 43B(h)" : "Sec. 37(2)(g) & Sec. 37(3)"}{" "}
+          (not permanent loss), whereas Sec. 16 compound interest is{" "}
+          <strong>permanently disallowed under Sec. 23</strong> and is an estimate subject
+          to MSEFC review. Demo data is synthetic.
         </span>
       </div>
     </section>

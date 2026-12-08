@@ -33,8 +33,7 @@ export function classifyMsme1Bucket(
   if (invoice.status === "Paid" && invoice.paid_date) {
     const elapsed = Math.max(0, diffDaysIso(invoice.acceptance_date, invoice.paid_date));
     return {
-      bucket:
-        elapsed <= 45 ? "Paid <= 45 Days (Other / TReDS)" : "Paid > 45 Days",
+      bucket: elapsed <= 45 ? "Paid <= 45 Days (Other / TReDS)" : "Paid > 45 Days",
       elapsedDays: elapsed,
     };
   }
@@ -85,8 +84,8 @@ export function buildFormMsme1Csv(params: {
       inv.status === "Disputed"
         ? `Clock paused under Sec. 2(b): written defect objection on ${inv.written_objection_date ?? "record"}`
         : bucket === "Pending > 45 Days" || bucket === "Paid > 45 Days"
-          ? inv.rule_applied_note ?? "Delayed beyond 45 days from acceptance"
-          : inv.rule_applied_note ?? "Within 45-day statutory window";
+          ? (inv.rule_applied_note ?? "Delayed beyond 45 days from acceptance")
+          : (inv.rule_applied_note ?? "Within 45-day statutory window");
 
     return [
       inv.vendor?.name ?? "",
@@ -111,11 +110,7 @@ export function buildFormMsme1Csv(params: {
       .join(",");
   });
 
-  return [
-    ...headerLines,
-    columns.map(escapeCsvCell).join(","),
-    ...rows,
-  ].join("\r\n");
+  return [...headerLines, columns.map(escapeCsvCell).join(","), ...rows].join("\r\n");
 }
 
 export function buildForm3CdClause22AuditNote(params: {

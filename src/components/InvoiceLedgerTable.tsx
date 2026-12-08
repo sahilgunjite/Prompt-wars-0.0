@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle, CheckCircle2, Clock, Download, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Download,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { diffDaysIso } from "@/lib/arbitrage";
 import { formatInr, formatShortDate } from "@/lib/formatters";
+import { formatCompactLakhs } from "@/lib/invoiceStatus";
 import type { AllocationCategory, Invoice, InvoiceAllocation } from "@/lib/types";
 
 export type LedgerFilter =
-  | "all"
-  | "pre_fy_risk"
-  | "overridden"
-  | "disputed"
-  | "exempt_review";
+  "all" | "pre_fy_risk" | "overridden" | "disputed" | "exempt_review";
 
 interface InvoiceLedgerTableProps {
   invoices: Invoice[];
@@ -87,6 +91,8 @@ export function InvoiceLedgerTable({
   onDownloadAuditNote,
 }: InvoiceLedgerTableProps) {
   const [filter, setFilter] = useState<LedgerFilter>("all");
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const filtered = invoices.filter((inv) => {
     if (filter === "all") return true;
@@ -113,6 +119,14 @@ export function InvoiceLedgerTable({
       inv.vendor?.supplier_eligibility_status === "Historical_Status_Review"
     );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter, invoices.length]);
 
   const tabs: Array<{ id: LedgerFilter; label: string; count: number }> = [
     { id: "all", label: "All Invoices", count: invoices.length },
@@ -144,9 +158,8 @@ export function InvoiceLedgerTable({
     {
       id: "exempt_review",
       label: "Exempt / Review",
-      count: invoices.filter(
-        (i) => i.vendor?.supplier_eligibility_status !== "Eligible"
-      ).length,
+      count: invoices.filter((i) => i.vendor?.supplier_eligibility_status !== "Eligible")
+        .length,
     },
   ];
 
@@ -158,7 +171,8 @@ export function InvoiceLedgerTable({
             All MSME &amp; Vendor Invoices
           </h2>
           <p className="text-xs text-[#6B7280]">
-            Click any row for its full legal timeline, or use Actions to settle or dispute.
+            Click any row for its full legal timeline, or use Actions to settle or
+            dispute.
           </p>
         </div>
 
@@ -203,7 +217,7 @@ export function InvoiceLedgerTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E8EEF5] text-xs">
-              {filtered.map((inv) => {
+              {paginated.map((inv) => {
                 const alloc = allocations[inv.id];
                 const isSelected = inv.id === selectedInvoiceId;
                 const isOverridden =
@@ -232,7 +246,9 @@ export function InvoiceLedgerTable({
                         </span>
                         {isOverridden && (
                           <span
-                            title={inv.rule_applied_note ?? "Sec. 15 statutory cap applied"}
+                            title={
+                              inv.rule_applied_note ?? "Sec. 15 statutory cap applied"
+                            }
                             className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700"
                           >
                             45d Cap
@@ -250,7 +266,9 @@ export function InvoiceLedgerTable({
                     </td>
 
                     <td className="px-4 py-3.5 text-[#6B7280]">
-                      {inv.acceptance_date ? formatShortDate(inv.acceptance_date) : "Paused"}
+                      {inv.acceptance_date
+                        ? formatShortDate(inv.acceptance_date)
+                        : "Paused"}
                     </td>
 
                     <td className="px-4 py-3.5">
@@ -338,12 +356,10 @@ export function InvoiceLedgerTable({
                           onClick={() => onMarkPaidAndVoucher(inv)}
                           className="cursor-pointer rounded-lg bg-[#1864F2] px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs transition hover:bg-[#1557D0] disabled:opacity-50"
                         >
-                          Pay &amp; Save ₹
-                          {(
-                            Math.round(Number(inv.amount) * (taxSlabRate / 100)) /
-                            100000
-                          ).toFixed(2)}
-                          L
+                          Pay &amp; Save{" "}
+                          {formatCompactLakhs(
+                            Math.round(Number(inv.amount) * (taxSlabRate / 100))
+                          )}
                         </button>
                       )}
                     </td>
@@ -352,6 +368,36 @@ export function InvoiceLedgerTable({
               })}
             </tbody>
           </table>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-[#E8EEF5] bg-[#F5F7FB]/50 px-5 py-3 text-xs text-[#6B7280]">
+              <span className="tabular-nums">
+                Showing {(safePage - 1) * pageSize + 1}–
+                {Math.min(safePage * pageSize, filtered.length)} of {filtered.length}{" "}
+                invoices
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="cursor-pointer rounded-lg border border-[#E8EEF5] bg-white px-3 py-1 font-medium text-[#111827] hover:bg-[#F5F7FB] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span className="tabular-nums font-medium text-[#111827]">
+                  Page {safePage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="cursor-pointer rounded-lg border border-[#E8EEF5] bg-white px-3 py-1 font-medium text-[#111827] hover:bg-[#F5F7FB] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>

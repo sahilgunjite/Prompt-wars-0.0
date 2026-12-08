@@ -102,13 +102,16 @@ export function AlertPreviewModal({
         <div className="space-y-4 px-6 py-5">
           <p className="text-xs text-[#425466]">
             Evaluates eligible pending invoices against As-Of date{" "}
-            <span className="font-mono font-semibold text-[#0A2540]">{asOfDate}</span>. Uses atomic claim locks in Supabase so concurrent or repeat checks never send duplicate emails.
+            <span className="font-mono font-semibold text-[#0A2540]">{asOfDate}</span>.
+            Uses atomic claim locks in Supabase so concurrent or repeat checks never send
+            duplicate emails.
           </p>
 
           <div className="divide-y divide-[#E3E8EE] rounded-lg border border-[#E3E8EE]">
             {eligiblePending.length === 0 ? (
               <div className="p-4 text-center text-xs text-[#697386]">
-                No eligible pending invoices fall within the 15-day window as of {asOfDate}.
+                No eligible pending invoices fall within the 15-day window as of{" "}
+                {asOfDate}.
               </div>
             ) : (
               eligiblePending.map(({ inv, daysLeft, tier }) => (
@@ -121,8 +124,8 @@ export function AlertPreviewModal({
                       {inv.vendor?.name} ({inv.invoice_number})
                     </div>
                     <div className="text-[#697386]">
-                      Due {formatShortDate(inv.final_statutory_payment_deadline)} ({daysLeft}d) •{" "}
-                      Est. Tax Impact:{" "}
+                      Due {formatShortDate(inv.final_statutory_payment_deadline)} (
+                      {daysLeft}d) • Est. Tax Impact:{" "}
                       {formatInr(Number(inv.amount) * (taxSlabRate / 100))}
                     </div>
                   </div>
@@ -174,9 +177,7 @@ export function AlertPreviewModal({
               {result.sent.length > 0 && (
                 <div className="mt-1 text-[11px]">
                   Dispatched:{" "}
-                  {result.sent
-                    .map((s) => `${s.invoiceNumber} (${s.tier})`)
-                    .join(", ")}
+                  {result.sent.map((s) => `${s.invoiceNumber} (${s.tier})`).join(", ")}
                 </div>
               )}
               {result.failed.length > 0 && (

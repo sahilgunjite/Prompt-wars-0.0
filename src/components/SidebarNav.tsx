@@ -13,12 +13,7 @@ import {
   X,
 } from "lucide-react";
 
-export type NavTab =
-  | "dashboard"
-  | "invoices"
-  | "vendors"
-  | "optimizer"
-  | "reports";
+export type NavTab = "dashboard" | "invoices" | "vendors" | "optimizer" | "reports";
 
 interface SidebarNavProps {
   activeTab: NavTab;
@@ -63,9 +58,7 @@ export function SidebarNav({
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1864F2] shadow-sm shadow-[#1864F2]/40">
             <Shield className="h-5 w-5 text-white" />
           </div>
-          <span className="text-lg font-bold tracking-tight text-white">
-            TaxShield
-          </span>
+          <span className="text-lg font-bold tracking-tight text-white">TaxShield</span>
         </div>
         <button
           type="button"
@@ -109,12 +102,13 @@ export function SidebarNav({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-amber-400" />
-              <span className="text-xs font-semibold text-white">
-                Judge Demo Sandbox
-              </span>
+              <span className="text-xs font-semibold text-white">Judge Demo Sandbox</span>
             </div>
             {isSandboxActive && (
-              <span className="h-2 w-2 rounded-full bg-emerald-400" title="Isolated RLS Active" />
+              <span
+                className="h-2 w-2 rounded-full bg-emerald-400"
+                title="Isolated RLS Active"
+              />
             )}
           </div>
           <p className="mt-1.5 text-[11px] leading-relaxed text-[#94A3B8]">

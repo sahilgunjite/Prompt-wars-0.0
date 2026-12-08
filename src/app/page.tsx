@@ -1,20 +1,49 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Plus } from "lucide-react";
-import { AddInvoiceDrawer } from "@/components/AddInvoiceDrawer";
-import { AlertPreviewModal } from "@/components/AlertPreviewModal";
-import { ComplianceReportsView } from "@/components/ComplianceReportsView";
 import { DashboardView } from "@/components/DashboardView";
 import { FloatingSandboxPill } from "@/components/FloatingSandboxPill";
-import { InvoiceAuditDrawer } from "@/components/InvoiceAuditDrawer";
-import { InvoiceLedgerTable } from "@/components/InvoiceLedgerTable";
-import { LiquidityOptimizer } from "@/components/LiquidityOptimizer";
-import { QualityDisputeModal } from "@/components/QualityDisputeModal";
 import { type NavTab, SidebarNav } from "@/components/SidebarNav";
-import { TaxSimulatorDrawer } from "@/components/TaxSimulatorDrawer";
 import { TopBar } from "@/components/TopBar";
-import { VendorsView } from "@/components/VendorsView";
+
+const AddInvoiceDrawer = dynamic(
+  () => import("@/components/AddInvoiceDrawer").then((m) => m.AddInvoiceDrawer),
+  { ssr: false }
+);
+const AlertPreviewModal = dynamic(
+  () => import("@/components/AlertPreviewModal").then((m) => m.AlertPreviewModal),
+  { ssr: false }
+);
+const ComplianceReportsView = dynamic(
+  () => import("@/components/ComplianceReportsView").then((m) => m.ComplianceReportsView),
+  { ssr: false }
+);
+const InvoiceAuditDrawer = dynamic(
+  () => import("@/components/InvoiceAuditDrawer").then((m) => m.InvoiceAuditDrawer),
+  { ssr: false }
+);
+const InvoiceLedgerTable = dynamic(
+  () => import("@/components/InvoiceLedgerTable").then((m) => m.InvoiceLedgerTable),
+  { ssr: false }
+);
+const LiquidityOptimizer = dynamic(
+  () => import("@/components/LiquidityOptimizer").then((m) => m.LiquidityOptimizer),
+  { ssr: false }
+);
+const QualityDisputeModal = dynamic(
+  () => import("@/components/QualityDisputeModal").then((m) => m.QualityDisputeModal),
+  { ssr: false }
+);
+const TaxSimulatorDrawer = dynamic(
+  () => import("@/components/TaxSimulatorDrawer").then((m) => m.TaxSimulatorDrawer),
+  { ssr: false }
+);
+const VendorsView = dynamic(
+  () => import("@/components/VendorsView").then((m) => m.VendorsView),
+  { ssr: false }
+);
 import {
   DEFAULT_DEMO_AS_OF_DATE,
   diffDaysIso,
@@ -44,6 +73,12 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearchQuery(searchQuery), 150);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
 
   const [company, setCompany] = useState<Company | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -208,7 +243,7 @@ export default function DashboardPage() {
   };
 
   const filteredInvoices = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.trim().toLowerCase();
     if (!q) return invoices;
     return invoices.filter(
       (inv) =>
@@ -216,7 +251,7 @@ export default function DashboardPage() {
         (inv.vendor?.name ?? "").toLowerCase().includes(q) ||
         (inv.vendor?.udyam_number ?? "").toLowerCase().includes(q)
     );
-  }, [invoices, searchQuery]);
+  }, [invoices, debouncedSearchQuery]);
 
   const summary = useMemo(
     () =>
@@ -489,11 +524,7 @@ export default function DashboardPage() {
       invoices,
       asOfDate,
     });
-    triggerTextDownload(
-      "Form_MSME1_HalfYearly_Draft.csv",
-      csv,
-      "text/csv;charset=utf-8"
-    );
+    triggerTextDownload("Form_MSME1_HalfYearly_Draft.csv", csv, "text/csv;charset=utf-8");
     showToast("Downloaded Form_MSME1_HalfYearly_Draft.csv.");
   };
 
@@ -530,7 +561,8 @@ export default function DashboardPage() {
           : `All pending deadline alerts already sent (${res.skippedCount} checked).`
       );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to dispatch deadline alerts.";
+      const msg =
+        err instanceof Error ? err.message : "Failed to dispatch deadline alerts.";
       setErrorBanner(
         msg === "Failed to fetch"
           ? "Unable to reach /api/send-alerts. Ensure the Next.js server is running on this port and refresh the page."
@@ -639,7 +671,8 @@ export default function DashboardPage() {
                   Invoices
                 </h1>
                 <p className="mt-0.5 text-sm text-[#6B7280]">
-                  Full searchable ledger with Sec. 15 statutory caps and Sec. 2(b) dispute tracking
+                  Full searchable ledger with Sec. 15 statutory caps and Sec. 2(b) dispute
+                  tracking
                 </p>
               </div>
               <button
@@ -729,68 +762,78 @@ export default function DashboardPage() {
         )}
       </main>
 
-      <AddInvoiceDrawer
-        isOpen={addDrawerOpen}
-        isSaving={actionBusy || sandboxBusy}
-        onClose={() => setAddDrawerOpen(false)}
-        onSaveInvoice={handleSaveParsedInvoice}
-      />
+      {addDrawerOpen && (
+        <AddInvoiceDrawer
+          isOpen={addDrawerOpen}
+          isSaving={actionBusy || sandboxBusy}
+          onClose={() => setAddDrawerOpen(false)}
+          onSaveInvoice={handleSaveParsedInvoice}
+        />
+      )}
 
-      <TaxSimulatorDrawer
-        isOpen={simulatorDrawerOpen}
-        onClose={() => setSimulatorDrawerOpen(false)}
-        invoices={invoices}
-        availableCashBudget={availableCashBudget}
-        taxSlabRate={taxSlabRate}
-        taxRegime={taxRegime}
-        rbiOverrideRate={rbiOverrideRate}
-        asOfDate={asOfDate}
-        summary={summary}
-        onChangeBudget={handleBudgetChange}
-        onChangeTaxRate={handleTaxRateChange}
-        onChangeTaxRegime={handleTaxRegimeChange}
-        onChangeRbiOverride={handleRbiOverrideChange}
-        onChangeAsOfDate={setAsOfDate}
-      />
+      {simulatorDrawerOpen && (
+        <TaxSimulatorDrawer
+          isOpen={simulatorDrawerOpen}
+          onClose={() => setSimulatorDrawerOpen(false)}
+          invoices={invoices}
+          availableCashBudget={availableCashBudget}
+          taxSlabRate={taxSlabRate}
+          taxRegime={taxRegime}
+          rbiOverrideRate={rbiOverrideRate}
+          asOfDate={asOfDate}
+          summary={summary}
+          onChangeBudget={handleBudgetChange}
+          onChangeTaxRate={handleTaxRateChange}
+          onChangeTaxRegime={handleTaxRegimeChange}
+          onChangeRbiOverride={handleRbiOverrideChange}
+          onChangeAsOfDate={setAsOfDate}
+        />
+      )}
 
-      <QualityDisputeModal
-        isOpen={disputeModalOpen}
-        invoices={invoices}
-        initialInvoice={disputeTargetInvoice}
-        isBusy={actionBusy || sandboxBusy}
-        onClose={() => {
-          setDisputeModalOpen(false);
-          setDisputeTargetInvoice(null);
-        }}
-        onLogObjection={handleLogObjection}
-        onResolveObjection={handleResolveObjection}
-      />
+      {disputeModalOpen && (
+        <QualityDisputeModal
+          isOpen={disputeModalOpen}
+          invoices={invoices}
+          initialInvoice={disputeTargetInvoice}
+          asOfDate={asOfDate}
+          isBusy={actionBusy || sandboxBusy}
+          onClose={() => {
+            setDisputeModalOpen(false);
+            setDisputeTargetInvoice(null);
+          }}
+          onLogObjection={handleLogObjection}
+          onResolveObjection={handleResolveObjection}
+        />
+      )}
 
-      <InvoiceAuditDrawer
-        invoice={selectedInvoice}
-        allocation={
-          selectedInvoice ? summary.allocations[selectedInvoice.id] : undefined
-        }
-        taxRegime={taxRegime}
-        fyEndDate={summary.fyEndDate}
-        isBusy={actionBusy || sandboxBusy}
-        onClose={() => setSelectedInvoiceId(null)}
-        onLogObjection={handleLogObjection}
-        onResolveObjection={handleResolveObjection}
-        onMarkSettled={handleMarkSettled}
-        onVerifyVendor={handleVerifyVendor}
-        onDownloadAuditNote={handleDownloadAuditNote}
-      />
+      {selectedInvoice && (
+        <InvoiceAuditDrawer
+          invoice={selectedInvoice}
+          allocation={summary.allocations[selectedInvoice.id]}
+          taxRegime={taxRegime}
+          fyEndDate={summary.fyEndDate}
+          asOfDate={asOfDate}
+          isBusy={actionBusy || sandboxBusy}
+          onClose={() => setSelectedInvoiceId(null)}
+          onLogObjection={handleLogObjection}
+          onResolveObjection={handleResolveObjection}
+          onMarkSettled={handleMarkSettled}
+          onVerifyVendor={handleVerifyVendor}
+          onDownloadAuditNote={handleDownloadAuditNote}
+        />
+      )}
 
-      <AlertPreviewModal
-        isOpen={alertsOpen}
-        invoices={invoices}
-        asOfDate={asOfDate}
-        taxSlabRate={taxSlabRate}
-        isSandboxActive={isSandboxActive}
-        onClose={() => setAlertsOpen(false)}
-        onTriggerAlerts={handleTriggerAlerts}
-      />
+      {alertsOpen && (
+        <AlertPreviewModal
+          isOpen={alertsOpen}
+          invoices={invoices}
+          asOfDate={asOfDate}
+          taxSlabRate={taxSlabRate}
+          isSandboxActive={isSandboxActive}
+          onClose={() => setAlertsOpen(false)}
+          onTriggerAlerts={handleTriggerAlerts}
+        />
+      )}
 
       <FloatingSandboxPill
         isSandboxActive={isSandboxActive}

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp, isSameOriginRequest } from "@/lib/rateLimit";
 import type { RbiBankRate, TaxRegime } from "@/lib/types";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -139,6 +140,10 @@ function buildAlertEmailHtml(params: {
 }
 
 async function handleSendAlerts(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   const brevoApiKey = process.env.BREVO_API_KEY?.trim();
@@ -154,9 +159,7 @@ async function handleSendAlerts(req: Request) {
   }
 
   const authHeader = req.headers.get("authorization") ?? "";
-  const bearerToken = authHeader.startsWith("Bearer ")
-    ? authHeader.slice(7).trim()
-    : "";
+  const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
 
   if (!bearerToken) {
     return NextResponse.json(
@@ -184,6 +187,24 @@ async function handleSendAlerts(req: Request) {
   });
 
   const isCronAuthorized = Boolean(cronSecret && bearerToken === cronSecret);
+
+  if (!isCronAuthorized) {
+    const rl = checkRateLimit({
+      key: `alerts:${getClientIp(req)}`,
+      maxRequests: 10,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded for alert checks. Please wait before retrying." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rl.retryAfterSeconds) },
+        }
+      );
+    }
+  }
+
   let authenticatedUserId: string | null = null;
 
   if (!isCronAuthorized) {
@@ -303,9 +324,17 @@ async function handleSendAlerts(req: Request) {
   const claimNowIso = new Date().toISOString();
   const staleClaimCutoffIso = new Date(Date.now() - 2 * 60 * 1000).toISOString();
 
-  const sent: Array<{ invoiceNumber: string; tier: "5-day" | "15-day"; messageId?: string }> = [];
+  const sent: Array<{
+    invoiceNumber: string;
+    tier: "5-day" | "15-day";
+    messageId?: string;
+  }> = [];
   const skipped: Array<{ invoiceNumber: string; reason: string }> = [];
-  const failed: Array<{ invoiceNumber: string; tier: "5-day" | "15-day"; error: string }> = [];
+  const failed: Array<{
+    invoiceNumber: string;
+    tier: "5-day" | "15-day";
+    error: string;
+  }> = [];
 
   for (const company of targetCompanies) {
     const activeRbiRate = getActiveRbiRate(
@@ -334,10 +363,7 @@ async function handleSendAlerts(req: Request) {
         continue;
       }
 
-      const daysLeft = daysBetweenIso(
-        asOfDate,
-        inv.final_statutory_payment_deadline
-      );
+      const daysLeft = daysBetweenIso(asOfDate, inv.final_statutory_payment_deadline);
 
       let tier: "5-day" | "15-day" | null = null;
       if (daysLeft <= 5 && !inv.alert_5d_sent) {
@@ -358,8 +384,7 @@ async function handleSendAlerts(req: Request) {
       }
 
       const sentCol = tier === "5-day" ? "alert_5d_sent" : "alert_15d_sent";
-      const claimCol =
-        tier === "5-day" ? "alert_5d_claimed_at" : "alert_15d_claimed_at";
+      const claimCol = tier === "5-day" ? "alert_5d_claimed_at" : "alert_15d_claimed_at";
 
       // Atomic claim lock preventing duplicate sends across concurrent requests
       const { data: claimedRows, error: claimErr } = await supabaseAdmin

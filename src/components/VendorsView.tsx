@@ -43,9 +43,7 @@ export function VendorsView({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#111827]">
-          MSME Vendors
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[#111827]">MSME Vendors</h1>
         <p className="mt-0.5 text-sm text-[#6B7280]">
           Udyam registration classification and statutory eligibility across suppliers
         </p>
@@ -126,7 +124,8 @@ export function VendorsView({
                   {v.supplier_eligibility_status === "Pending_Verification" &&
                     v.udyam_format_valid &&
                     (v.enterprise_tier === "Micro" || v.enterprise_tier === "Small") &&
-                    (v.activity_type === "Manufacturing" || v.activity_type === "Service") && (
+                    (v.activity_type === "Manufacturing" ||
+                      v.activity_type === "Service") && (
                       <button
                         type="button"
                         disabled={isBusy}

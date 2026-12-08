@@ -86,7 +86,10 @@ describe("Compliance Exports", () => {
       asOfDate: "2027-03-23",
     });
 
-    assert.match(csv, /DRAFT PREPARATION EXPORT — NOT AN OFFICIAL MCA FORM MSME-1 FILING/);
+    assert.match(
+      csv,
+      /DRAFT PREPARATION EXPORT — NOT AN OFFICIAL MCA FORM MSME-1 FILING/
+    );
     assert.match(csv, /APX-2027-0118/);
     assert.match(csv, /Pending > 45 Days/);
     assert.doesNotMatch(csv, /BHF-2027-0915/);
@@ -103,11 +106,46 @@ describe("Compliance Exports", () => {
       asOfDate: "2027-03-23",
     });
 
-    assert.match(
-      note,
-      /INTERNAL AUDIT WORKING NOTE — NOT AN OFFICIAL FORM 3CD FILING/
-    );
+    assert.match(note, /INTERNAL AUDIT WORKING NOTE — NOT AN OFFICIAL FORM 3CD FILING/);
     assert.match(note, /Section 37\(2\)\(g\) & Section 37\(3\)/);
     assert.match(note, /permanently disallowed as an income-tax deduction/i);
+  });
+
+  it("prevents CSV formula injection and classifies Paid / Pending Acceptance buckets", () => {
+    const paidEarly = invoice({
+      id: "p1",
+      status: "Paid",
+      paid_date: "2027-02-20",
+      acceptance_date: "2027-02-10",
+    });
+    const paidLate = invoice({
+      id: "p2",
+      status: "Paid",
+      paid_date: "2027-04-10",
+      acceptance_date: "2027-02-01",
+    });
+    const disputed = invoice({
+      id: "d1",
+      status: "Disputed",
+      acceptance_date: null,
+      vendor: vendor({ name: "=CMD('calc')" }),
+    });
+
+    assert.equal(
+      classifyMsme1Bucket(paidEarly, "2027-03-23").bucket,
+      "Paid <= 45 Days (Other / TReDS)"
+    );
+    assert.equal(classifyMsme1Bucket(paidLate, "2027-03-23").bucket, "Paid > 45 Days");
+    assert.equal(
+      classifyMsme1Bucket(disputed, "2027-03-23").bucket,
+      "Pending Acceptance (Timely Sec. 2(b) Objection)"
+    );
+
+    const csv = buildFormMsme1Csv({
+      companyName: "Test Co",
+      invoices: [disputed],
+      asOfDate: "2027-03-23",
+    });
+    assert.match(csv, /'=CMD\('calc'\)/);
   });
 });

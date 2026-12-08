@@ -31,13 +31,9 @@ export async function ensureJudgeSandbox(): Promise<SandboxSessionResult> {
     session = signInData.session;
   }
 
-  const { data: companyId, error: rpcErr } = await supabase.rpc(
-    "seed_judge_sandbox"
-  );
+  const { data: companyId, error: rpcErr } = await supabase.rpc("seed_judge_sandbox");
   if (rpcErr || !companyId) {
-    throw new Error(
-      rpcErr?.message ?? "Failed to initialize isolated judge sandbox."
-    );
+    throw new Error(rpcErr?.message ?? "Failed to initialize isolated judge sandbox.");
   }
 
   return {

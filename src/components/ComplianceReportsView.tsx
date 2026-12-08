@@ -30,7 +30,8 @@ export function ComplianceReportsView({
             Compliance Reports &amp; Legal Rules
           </h1>
           <p className="mt-0.5 text-sm text-[#6B7280]">
-            Draft MCA Form MSME-1 half-yearly schedule, Form 3CD Clause 22 working papers, and statutory rules
+            Draft MCA Form MSME-1 half-yearly schedule, Form 3CD Clause 22 working papers,
+            and statutory rules
           </p>
         </div>
         <button
@@ -121,7 +122,11 @@ export function ComplianceReportsView({
         <div className="flex items-center gap-2 border-b border-[#E8EEF5] pb-3">
           <BookOpen className="h-4 w-4 text-[#1864F2]" />
           <h2 className="text-base font-semibold text-[#111827]">
-            Plain-English Statutory Rules Guide ({taxRegime === "ITA_1961_43BH" ? "FY 2025–26 • Sec. 43B(h)" : "FY 2026–27+ • Sec. 37(2)(g)"})
+            Plain-English Statutory Rules Guide (
+            {taxRegime === "ITA_1961_43BH"
+              ? "FY 2025–26 • Sec. 43B(h)"
+              : "FY 2026–27+ • Sec. 37(2)(g)"}
+            )
           </h2>
         </div>
 
@@ -131,7 +136,10 @@ export function ComplianceReportsView({
               1. The 15-Day &amp; 45-Day Rule (MSMED Act Sec. 15)
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
-              With a written agreement, payment is due by the agreed date capped at <strong>45 calendar days</strong> from acceptance (Net-60/90 contracts are overridden to 45d). With no written agreement, payment is due within <strong>15 days</strong>.
+              With a written agreement, payment is due by the agreed date capped at{" "}
+              <strong>45 calendar days</strong> from acceptance (Net-60/90 contracts are
+              overridden to 45d). With no written agreement, payment is due within{" "}
+              <strong>15 days</strong>.
             </p>
           </div>
           <div className="rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] p-4">
@@ -139,7 +147,10 @@ export function ComplianceReportsView({
               2. Quality Disputes Reset the Clock (Sec. 2(b))
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
-              A written defect objection raised <strong>within 15 days of physical delivery</strong> pauses deemed acceptance until the supplier fixes the defect. Objections raised on Day 16+ do not pause the statutory clock.
+              A written defect objection raised{" "}
+              <strong>within 15 days of physical delivery</strong> pauses deemed
+              acceptance until the supplier fixes the defect. Objections raised on Day 16+
+              do not pause the statutory clock.
             </p>
           </div>
           <div className="rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] p-4">
@@ -147,7 +158,9 @@ export function ComplianceReportsView({
               3. Tax Deduction Deferral (Sec. 37(2)(g) / Sec. 43B(h))
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
-              Overdue Micro &amp; Small Manufacturing/Service payables at March 31 are deferred for tax deduction until the year actually paid. Medium enterprises, Traders (NIC 45/46/47), and Unregistered suppliers are exempt.
+              Overdue Micro &amp; Small Manufacturing/Service payables at March 31 are
+              deferred for tax deduction until the year actually paid. Medium enterprises,
+              Traders (NIC 45/46/47), and Unregistered suppliers are exempt.
             </p>
           </div>
           <div className="rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] p-4">
@@ -155,7 +168,10 @@ export function ComplianceReportsView({
               4. 3× RBI Interest &amp; Sec. 23 Non-Deductibility
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
-              Late payments incur compound interest with monthly rests at <strong>3× the RBI Bank Rate</strong> (currently 6.25% × 3 = <strong>18.75% p.a.</strong> nominal), which is permanently disallowed as a tax expense under Sec. 23.
+              Late payments incur compound interest with monthly rests at{" "}
+              <strong>3× the RBI Bank Rate</strong> (currently 6.25% × 3 ={" "}
+              <strong>18.75% p.a.</strong> nominal), which is permanently disallowed as a
+              tax expense under Sec. 23.
             </p>
           </div>
         </div>

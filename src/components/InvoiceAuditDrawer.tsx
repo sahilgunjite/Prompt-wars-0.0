@@ -18,9 +18,14 @@ interface InvoiceAuditDrawerProps {
   allocation: InvoiceAllocation | undefined;
   taxRegime: TaxRegime;
   fyEndDate: string;
+  asOfDate: string;
   isBusy: boolean;
   onClose: () => void;
-  onLogObjection: (invoice: Invoice, objectionDate: string, reason: string) => Promise<void>;
+  onLogObjection: (
+    invoice: Invoice,
+    objectionDate: string,
+    reason: string
+  ) => Promise<void>;
   onResolveObjection: (invoice: Invoice, resolvedDate: string) => Promise<void>;
   onMarkSettled: (invoice: Invoice, paidDate: string) => Promise<void>;
   onVerifyVendor: (invoice: Invoice) => Promise<void>;
@@ -32,6 +37,7 @@ export function InvoiceAuditDrawer({
   allocation,
   taxRegime,
   fyEndDate,
+  asOfDate,
   isBusy,
   onClose,
   onLogObjection,
@@ -42,8 +48,8 @@ export function InvoiceAuditDrawer({
 }: InvoiceAuditDrawerProps) {
   const [objectionDate, setObjectionDate] = useState("");
   const [objectionReason, setObjectionReason] = useState("");
-  const [resolvedDate, setResolvedDate] = useState("2027-03-23");
-  const [paidDate, setPaidDate] = useState("2027-03-23");
+  const [resolvedDate, setResolvedDate] = useState(asOfDate);
+  const [paidDate, setPaidDate] = useState(asOfDate);
   const [localError, setLocalError] = useState<string | null>(null);
 
   if (!invoice) return null;
@@ -103,14 +109,18 @@ export function InvoiceAuditDrawer({
           ? `Resolved on ${formatShortDate(invoice.objection_resolution_date)} — supplier removal date sets acceptance.`
           : "Clock paused until supplier removes defect."
         : `Deemed acceptance applies on delivery date (${formatShortDate(invoice.deemed_acceptance_date)}).`,
-      tone: invoice.written_objection_date && !invoice.objection_resolution_date ? "warn" : "neutral",
+      tone:
+        invoice.written_objection_date && !invoice.objection_resolution_date
+          ? "warn"
+          : "neutral",
     },
     {
       label: "3. Acceptance Date & Statutory Appointed Day",
       value: invoice.acceptance_date
         ? `${formatShortDate(invoice.acceptance_date)} → Appointed Day ${formatShortDate(invoice.statutory_appointed_day)}`
         : "Pending Defect Removal",
-      detail: "Sec. 2(b): Appointed day is the day immediately following 15 days from acceptance.",
+      detail:
+        "Sec. 2(b): Appointed day is the day immediately following 15 days from acceptance.",
       tone: "neutral",
     },
     {
@@ -227,9 +237,7 @@ export function InvoiceAuditDrawer({
                               : "bg-[#94A3B8]"
                     }`}
                   />
-                  <div className="text-xs font-semibold text-[#0A2540]">
-                    {step.label}
-                  </div>
+                  <div className="text-xs font-semibold text-[#0A2540]">{step.label}</div>
                   <div className="mt-0.5 font-mono text-xs font-medium text-[#635BFF]">
                     {step.value}
                   </div>
@@ -266,7 +274,8 @@ export function InvoiceAuditDrawer({
                 </div>
               </div>
               <p className="mt-2 text-[11px] text-[#697386]">
-                Disallowed for income-tax deduction under Sec. 23, MSMED Act. Estimate only; final adjudication rests with MSEFC.
+                Disallowed for income-tax deduction under Sec. 23, MSMED Act. Estimate
+                only; final adjudication rests with MSEFC.
               </p>
             </div>
           )}
@@ -283,7 +292,8 @@ export function InvoiceAuditDrawer({
                 <div className="mt-3 space-y-3">
                   <div className="rounded-md bg-amber-50 p-3 text-xs text-amber-900">
                     <div className="font-semibold">
-                      Objection logged on {formatShortDate(invoice.written_objection_date)}
+                      Objection logged on{" "}
+                      {formatShortDate(invoice.written_objection_date)}
                     </div>
                     {openObjection && (
                       <p className="mt-1 text-amber-800">{openObjection.reason}</p>
@@ -315,8 +325,10 @@ export function InvoiceAuditDrawer({
               ) : (
                 <form onSubmit={handleObjectionSubmit} className="mt-3 space-y-3">
                   <p className="text-[11px] text-[#697386]">
-                    Must be logged within 15 days of delivery ({formatShortDate(invoice.delivery_date)} to{" "}
-                    {formatShortDate(maxObjectionDate)}). Postgres trigger enforces Sec. 2(b) and rejects later objections.
+                    Must be logged within 15 days of delivery (
+                    {formatShortDate(invoice.delivery_date)} to{" "}
+                    {formatShortDate(maxObjectionDate)}). Postgres trigger enforces Sec.
+                    2(b) and rejects later objections.
                   </p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>

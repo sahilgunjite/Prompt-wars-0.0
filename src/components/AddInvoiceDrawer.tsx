@@ -111,7 +111,9 @@ export function AddInvoiceDrawer({
       setVendorName(d.vendor_name ?? "");
       setEnterpriseTier(d.enterprise_tier);
       setActivityType(d.activity_type);
-      setInvoiceNumber(d.invoice_number ?? `INV-${Math.floor(1000 + Math.random() * 9000)}`);
+      setInvoiceNumber(
+        d.invoice_number ?? `INV-${Math.floor(1000 + Math.random() * 9000)}`
+      );
       setAmount(d.amount ? String(d.amount) : "");
       setDeliveryDate(d.delivery_date ?? "2027-02-14");
       setAgreedCreditDays(String(d.has_written_agreement ? d.agreed_credit_days : 0));
@@ -171,13 +173,19 @@ export function AddInvoiceDrawer({
     const numAmount = Number(amount);
     const days = Math.max(0, Number(agreedCreditDays) || 0);
 
-    if (!vendorName.trim() || !Number.isFinite(numAmount) || numAmount <= 0 || !deliveryDate) {
+    if (
+      !vendorName.trim() ||
+      !Number.isFinite(numAmount) ||
+      numAmount <= 0 ||
+      !deliveryDate
+    ) {
       setErrorMsg("Please fill Vendor Name, positive Invoice Amount, and Delivery Date.");
       return;
     }
 
     const finalInvoiceNumber =
-      invoiceNumber.trim() || `INV-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+      invoiceNumber.trim() ||
+      `INV-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
 
     try {
       await onSaveInvoice({
@@ -186,7 +194,9 @@ export function AddInvoiceDrawer({
         udyamRegistrationDate: null,
         enterpriseTier,
         activityType,
-        udyamVerified: Boolean(udyamNumber.trim() && isValidUdyamFormat(udyamNumber) && udyamVerified),
+        udyamVerified: Boolean(
+          udyamNumber.trim() && isValidUdyamFormat(udyamNumber) && udyamVerified
+        ),
         invoiceNumber: finalInvoiceNumber,
         amount: numAmount,
         deliveryDate,
@@ -302,7 +312,11 @@ export function AddInvoiceDrawer({
 
             {extractNotice && (
               <div className="mt-2.5 rounded-xl bg-white/80 px-3 py-2 text-[11px] text-[#4B5563]">
-                Auto-filled via <span className="font-mono font-semibold text-[#1864F2]">{extractNotice.source}</span>. Review the 6 fields below before saving.
+                Auto-filled via{" "}
+                <span className="font-mono font-semibold text-[#1864F2]">
+                  {extractNotice.source}
+                </span>
+                . Review the 6 fields below before saving.
               </div>
             )}
           </div>
@@ -468,7 +482,9 @@ export function AddInvoiceDrawer({
                   <div>
                     <div className="text-xs font-semibold text-emerald-950">
                       Preview Legal Due Date:{" "}
-                      <span className="font-mono">{formatShortDate(previewDeadline.dueDate)}</span>
+                      <span className="font-mono">
+                        {formatShortDate(previewDeadline.dueDate)}
+                      </span>
                     </div>
                     <div className="text-[11px] text-emerald-800">
                       {previewDeadline.note}

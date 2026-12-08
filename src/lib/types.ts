@@ -1,24 +1,12 @@
 export type TaxRegime = "ITA_1961_43BH" | "ITA_2025_37_2_G";
 
-export type EnterpriseTier =
-  | "Micro"
-  | "Small"
-  | "Medium"
-  | "Unregistered"
-  | "Unknown";
+export type EnterpriseTier = "Micro" | "Small" | "Medium" | "Unregistered" | "Unknown";
 
 export type ActivityType =
-  | "Manufacturing"
-  | "Service"
-  | "Trader"
-  | "Mixed_Unverified"
-  | "Unknown";
+  "Manufacturing" | "Service" | "Trader" | "Mixed_Unverified" | "Unknown";
 
 export type SupplierEligibilityStatus =
-  | "Eligible"
-  | "Not_Eligible"
-  | "Pending_Verification"
-  | "Historical_Status_Review";
+  "Eligible" | "Not_Eligible" | "Pending_Verification" | "Historical_Status_Review";
 
 export type InvoiceStatus = "Pending" | "Disputed" | "Paid";
 

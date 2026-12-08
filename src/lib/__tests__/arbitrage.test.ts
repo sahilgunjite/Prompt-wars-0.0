@@ -104,7 +104,11 @@ describe("0/1 Knapsack & Arbitrage Engine", () => {
         amount: 650000,
         final_statutory_payment_deadline: "2027-03-30",
         interest_commencement_date: "2027-03-31",
-        vendor: makeVendor({ id: "v2", enterprise_tier: "Small", activity_type: "Service" }),
+        vendor: makeVendor({
+          id: "v2",
+          enterprise_tier: "Small",
+          activity_type: "Service",
+        }),
       }),
       makeInvoice({
         id: "vega",
@@ -183,5 +187,46 @@ describe("0/1 Knapsack & Arbitrage Engine", () => {
     assert.equal(breakdown.nominalAnnualRatePercent, 18.75);
     assert.ok(breakdown.effectiveAnnualizedRatePercent > 20.44);
     assert.equal(breakdown.actualAccruedInterest, 15625); // 10,00,000 * (0.1875/12) = 15,625
+  });
+
+  it("handles N > 25 scaled DP fallback, zero budget, Paid, and Pending_Verification states", () => {
+    const largeSet = Array.from({ length: 30 }, (_, idx) => ({
+      id: `inv-${idx}`,
+      amount: 50000 + idx * 10000,
+      taxImpact: (50000 + idx * 10000) * 0.2517,
+      deadline: "2027-03-30",
+    }));
+    const chosen = solveZeroOneKnapsack(largeSet, 500000);
+    assert.ok(chosen.size > 0);
+    const totalSpent = largeSet
+      .filter((i) => chosen.has(i.id))
+      .reduce((s, i) => s + i.amount, 0);
+    assert.ok(totalSpent <= 500000);
+
+    assert.equal(solveZeroOneKnapsack(largeSet, 0).size, 0);
+
+    const mixed = runLiquidityArbitrage({
+      invoices: [
+        makeInvoice({ id: "p1", status: "Paid", paid_date: "2027-03-20" }),
+        makeInvoice({
+          id: "u1",
+          vendor: makeVendor({
+            supplier_eligibility_status: "Pending_Verification",
+            is_43bh_eligible: false,
+          }),
+        }),
+      ],
+      availableCashBudget: 1000000,
+      taxSlabRate: 25.17,
+      taxRegime: "ITA_1961_43BH",
+      rbiRates: SAMPLE_RATES,
+      rbiOverrideRate: 7.0,
+      asOfDate: "2027-03-23",
+    });
+
+    assert.equal(mixed.allocations.p1.category, "Paid");
+    assert.equal(mixed.allocations.u1.category, "Pending Verification");
+    assert.equal(mixed.isRbiOverride, true);
+    assert.equal(mixed.nominalSec16RatePercent, 21);
   });
 });

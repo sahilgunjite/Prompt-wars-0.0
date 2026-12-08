@@ -16,6 +16,11 @@ import {
 } from "lucide-react";
 import { diffDaysIso, type ArbitrageSummary } from "@/lib/arbitrage";
 import { formatInr, formatShortDate } from "@/lib/formatters";
+import {
+  formatCompactLakhs,
+  getInvoiceStatusPill,
+  getPlainEnglishRule,
+} from "@/lib/invoiceStatus";
 import type { Invoice, TaxRegime } from "@/lib/types";
 import type { NavTab } from "./SidebarNav";
 
@@ -37,13 +42,6 @@ interface DashboardViewProps {
   onViewBreakdown: (invoice: Invoice) => void;
 }
 
-function formatCompactLakhs(val: number): string {
-  if (val >= 100000) {
-    return `₹${(val / 100000).toFixed(2)}L`;
-  }
-  return formatInr(val);
-}
-
 function MiniSparkline({
   color,
   points,
@@ -54,7 +52,11 @@ function MiniSparkline({
   gradientId: string;
 }) {
   return (
-    <svg viewBox="0 0 96 36" className="h-8 w-14 shrink-0 overflow-hidden xl:w-16">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 96 36"
+      className="h-8 w-14 shrink-0 overflow-hidden xl:w-16"
+    >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.22" />
@@ -72,87 +74,6 @@ function MiniSparkline({
       />
     </svg>
   );
-}
-
-function getStatusPill(inv: Invoice, asOfDate: string) {
-  if (inv.status === "Paid") {
-    return {
-      label: "Paid",
-      cls: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70",
-    };
-  }
-  if (inv.status === "Disputed") {
-    return {
-      label: "Disputed",
-      cls: "bg-blue-50 text-[#1864F2] ring-1 ring-blue-200/70",
-    };
-  }
-  if (inv.vendor?.supplier_eligibility_status === "Not_Eligible") {
-    return {
-      label: "Exempt",
-      cls: "bg-slate-100 text-slate-600 ring-1 ring-slate-200/80",
-    };
-  }
-  if (!inv.vendor?.is_43bh_eligible) {
-    return {
-      label: "Review",
-      cls: "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70",
-    };
-  }
-  if (inv.final_statutory_payment_deadline) {
-    const daysLeft = diffDaysIso(asOfDate, inv.final_statutory_payment_deadline);
-    if (daysLeft < 7) {
-      return {
-        label: daysLeft < 0 ? "Overdue" : "Critical < 7d",
-        cls: "bg-red-50 text-red-600 ring-1 ring-red-200/70",
-      };
-    }
-    if (daysLeft <= 15) {
-      return {
-        label: "Due < 15d",
-        cls: "bg-amber-50 text-amber-700 ring-1 ring-amber-200/70",
-      };
-    }
-  }
-  return {
-    label: "Scheduled",
-    cls: "bg-indigo-50 text-[#1864F2] ring-1 ring-indigo-200/70",
-  };
-}
-
-function getPlainEnglishRule(inv: Invoice): { label: string; tooltip: string } {
-  if (inv.vendor?.supplier_eligibility_status === "Not_Eligible") {
-    return {
-      label: "Exempt Vendor",
-      tooltip:
-        "Section 37(2)(g) Income-tax Act, 2025 & Section 43B(h): Medium enterprises, Traders (NIC 45/46/47), and Unregistered suppliers are exempt.",
-    };
-  }
-  if (inv.status === "Disputed") {
-    return {
-      label: "Dispute Paused Clock",
-      tooltip:
-        "Section 2(b) MSMED Act, 2006: Written defect objection raised within 15 days of delivery pauses acceptance until supplier fixes the defect.",
-    };
-  }
-  if (!inv.has_written_agreement) {
-    return {
-      label: "15-Day Unwritten Rule",
-      tooltip:
-        "Section 15 MSMED Act, 2006: Without a written agreement, payment is due within 15 calendar days of acceptance.",
-    };
-  }
-  if (inv.agreed_credit_days > 45) {
-    return {
-      label: `${inv.agreed_credit_days}d contract cut to 45d by law`,
-      tooltip: `Section 15 MSMED Act, 2006 overrides contractual Net-${inv.agreed_credit_days} terms down to the 45-day statutory ceiling.`,
-    };
-  }
-  return {
-    label: "45-Day Legal Rule",
-    tooltip:
-      "Section 15 MSMED Act, 2006: Written credit terms apply up to a maximum of 45 calendar days from acceptance.",
-  };
 }
 
 export function DashboardView({
@@ -197,10 +118,7 @@ export function DashboardView({
         b.final_statutory_payment_deadline ?? ""
       )
     );
-  const criticalTotal = criticalInvoices.reduce(
-    (sum, i) => sum + Number(i.amount),
-    0
-  );
+  const criticalTotal = criticalInvoices.reduce((sum, i) => sum + Number(i.amount), 0);
   const criticalTaxAtRisk = Math.round(criticalTotal * (taxSlabRate / 100));
 
   const topCritical = criticalInvoices[0];
@@ -332,9 +250,7 @@ export function DashboardView({
       {/* Page Title Row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111827]">
-            Dashboard
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Dashboard</h1>
           <p className="mt-0.5 text-sm text-[#6B7280]">
             Your MSME payment deadlines &amp; tax shield at a glance
           </p>
@@ -536,9 +452,7 @@ export function DashboardView({
             <select
               aria-label="Chart timeframe"
               value={chartWindow}
-              onChange={(e) =>
-                setChartWindow(e.target.value as "this_fy" | "q4_crunch")
-              }
+              onChange={(e) => setChartWindow(e.target.value as "this_fy" | "q4_crunch")}
               className="cursor-pointer rounded-lg border border-[#E8EEF5] bg-white px-2.5 py-1 text-xs font-medium text-[#111827] focus:outline-none"
             >
               <option value="this_fy">This FY</option>
@@ -648,7 +562,8 @@ export function DashboardView({
                   {chartSeries[hoveredMonthIdx].label} Projection
                 </span>
                 <span className="tabular-nums">
-                  Scheduled: <strong>{formatInr(chartSeries[hoveredMonthIdx].payments)}</strong> •
+                  Scheduled:{" "}
+                  <strong>{formatInr(chartSeries[hoveredMonthIdx].payments)}</strong> •
                   Tax Saved:{" "}
                   <strong className="text-violet-700">
                     {formatInr(chartSeries[hoveredMonthIdx].taxSaved)}
@@ -775,9 +690,7 @@ export function DashboardView({
           </div>
 
           <div className="saas-card p-4">
-            <h3 className="mb-3 text-sm font-semibold text-[#111827]">
-              Quick Actions
-            </h3>
+            <h3 className="mb-3 text-sm font-semibold text-[#111827]">Quick Actions</h3>
             <div className="space-y-2">
               <button
                 type="button"
@@ -851,7 +764,7 @@ export function DashboardView({
               </thead>
               <tbody className="divide-y divide-[#E8EEF5] text-xs">
                 {priorityInvoices.map((inv) => {
-                  const pill = getStatusPill(inv, asOfDate);
+                  const pill = getInvoiceStatusPill(inv, asOfDate);
                   const plainRule = getPlainEnglishRule(inv);
                   const taxSaveAmount = Math.round(
                     Number(inv.amount) * (taxSlabRate / 100)

@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import {
+  checkRateLimit,
+  getClientIp,
+  isSameOriginRequest,
+  stripControlChars,
+} from "@/lib/rateLimit";
+import {
   isValidUdyamFormat,
   normalizeDateToIso,
   parseInvoiceWithRules,
@@ -75,7 +81,9 @@ function sanitizeGroqPayload(
       : "Unknown";
 
   if (enterpriseTier === "Unknown") {
-    warnings.push("Enterprise tier not confirmed in text; kept as Unknown for human review.");
+    warnings.push(
+      "Enterprise tier not confirmed in text; kept as Unknown for human review."
+    );
   }
   if (activityType === "Unknown" || activityType === "Mixed_Unverified") {
     warnings.push("Activity type requires human confirmation before marking Eligible.");
@@ -92,13 +100,10 @@ function sanitizeGroqPayload(
       : typeof raw.amount === "string"
         ? Number(raw.amount.replace(/,/g, ""))
         : NaN;
-  const amount =
-    Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount : null;
+  const amount = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount : null;
 
   const deliveryDate =
-    typeof raw.delivery_date === "string"
-      ? normalizeDateToIso(raw.delivery_date)
-      : null;
+    typeof raw.delivery_date === "string" ? normalizeDateToIso(raw.delivery_date) : null;
 
   const udyamRegistrationDate =
     typeof raw.udyam_registration_date === "string"
@@ -168,14 +173,30 @@ function sanitizeGroqPayload(
 }
 
 export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
+  const rl = checkRateLimit({
+    key: `extract:${getClientIp(req)}`,
+    maxRequests: 25,
+    windowMs: 60_000,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many extraction requests. Please wait a moment and retry." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rl.retryAfterSeconds) },
+      }
+    );
+  }
+
   let body: { text?: unknown; isScannedPdfWithoutText?: unknown };
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON payload." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
   if (body.isScannedPdfWithoutText === true) {
@@ -203,7 +224,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const text = body.text.trim();
+  const text = stripControlChars(body.text).trim();
   const groqApiKey = process.env.GROQ_API_KEY?.trim();
 
   if (!groqApiKey) {

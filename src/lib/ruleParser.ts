@@ -178,17 +178,21 @@ export function parseInvoiceWithRules(rawText: string): ExtractInvoiceResponse {
   const vendorMatch = text.match(
     /(?:Vendor|Supplier|Seller|From|Billed\s+By)\s*(?:Name)?\s*[:\-]\s*([^\n\r(|]+?)(?:\s*\(|\s*\||$|\r?\n)/i
   );
-  const msMatch = text.match(/\bM\/s\.?\s+([A-Z][A-Za-z0-9&.,\s-]{2,60}?)(?:\r?\n|,|\(|$)/);
+  const msMatch = text.match(
+    /\bM\/s\.?\s+([A-Z][A-Za-z0-9&.,\s-]{2,60}?)(?:\r?\n|,|\(|$)/
+  );
   const vendorName = (vendorMatch?.[1] ?? msMatch?.[1] ?? "").trim() || null;
 
   // Udyam number
   const exactUdyam = text.match(UDYAM_SEARCH_REGEX)?.[0]?.toUpperCase() ?? null;
-  const looseUdyam = !exactUdyam ? text.match(UDYAM_LOOSE_REGEX)?.[0] ?? null : null;
+  const looseUdyam = !exactUdyam ? (text.match(UDYAM_LOOSE_REGEX)?.[0] ?? null) : null;
   const udyamNumber = exactUdyam ?? looseUdyam;
   const udyamFormatValid = isValidUdyamFormat(udyamNumber);
 
   if (!udyamNumber) {
-    warnings.push("No Udyam registration number detected; supplier eligibility remains Pending Verification.");
+    warnings.push(
+      "No Udyam registration number detected; supplier eligibility remains Pending Verification."
+    );
   } else if (!udyamFormatValid) {
     warnings.push(
       `Detected Udyam text "${udyamNumber}" does not match UDYAM-XX-00-0000000 format.`
@@ -206,14 +210,20 @@ export function parseInvoiceWithRules(rawText: string): ExtractInvoiceResponse {
 
   const enterpriseTier = extractEnterpriseTier(text);
   if (enterpriseTier === "Unknown") {
-    warnings.push("Enterprise tier (Micro/Small/Medium) not explicitly stated; left as Unknown.");
+    warnings.push(
+      "Enterprise tier (Micro/Small/Medium) not explicitly stated; left as Unknown."
+    );
   }
 
   const activityType = extractActivityType(text);
   if (activityType === "Unknown") {
-    warnings.push("Major activity (Manufacturing/Service/Trader) not explicitly stated; left as Unknown.");
+    warnings.push(
+      "Major activity (Manufacturing/Service/Trader) not explicitly stated; left as Unknown."
+    );
   } else if (activityType === "Mixed_Unverified") {
-    warnings.push("Multiple activity keywords detected; marked Mixed_Unverified for manual review.");
+    warnings.push(
+      "Multiple activity keywords detected; marked Mixed_Unverified for manual review."
+    );
   }
 
   const invMatch = text.match(
@@ -229,13 +239,13 @@ export function parseInvoiceWithRules(rawText: string): ExtractInvoiceResponse {
   const deliveryMatch = text.match(
     /(?:Delivery\s+Date|Date\s+of\s+Delivery|Delivered\s+On|Challan\s+Date|Goods\s+Received(?:\s+On)?|Supply\s+Date)\s*[:\-]\s*([^\n\r;]+)/i
   );
-  const fallbackDateMatch = text.match(
-    /(?:Invoice\s+Date|Date)\s*[:\-]\s*([^\n\r;]+)/i
-  );
+  const fallbackDateMatch = text.match(/(?:Invoice\s+Date|Date)\s*[:\-]\s*([^\n\r;]+)/i);
   const deliveryDate =
     normalizeDateToIso(deliveryMatch?.[1]) ?? normalizeDateToIso(fallbackDateMatch?.[1]);
   if (!deliveryDate) {
-    warnings.push("Delivery / acceptance date not found; please enter delivery date manually.");
+    warnings.push(
+      "Delivery / acceptance date not found; please enter delivery date manually."
+    );
   }
 
   // Agreement & credit days

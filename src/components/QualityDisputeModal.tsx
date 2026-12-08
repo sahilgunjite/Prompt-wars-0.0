@@ -10,9 +10,14 @@ interface QualityDisputeModalProps {
   isOpen: boolean;
   invoices: Invoice[];
   initialInvoice?: Invoice | null;
+  asOfDate: string;
   isBusy: boolean;
   onClose: () => void;
-  onLogObjection: (invoice: Invoice, objectionDate: string, reason: string) => Promise<void>;
+  onLogObjection: (
+    invoice: Invoice,
+    objectionDate: string,
+    reason: string
+  ) => Promise<void>;
   onResolveObjection: (invoice: Invoice, resolvedDate: string) => Promise<void>;
 }
 
@@ -20,6 +25,7 @@ export function QualityDisputeModal({
   isOpen,
   invoices,
   initialInvoice,
+  asOfDate,
   isBusy,
   onClose,
   onLogObjection,
@@ -29,12 +35,15 @@ export function QualityDisputeModal({
   const [selectedId, setSelectedId] = useState<string>("");
   const [objectionDate, setObjectionDate] = useState<string>("");
   const [reason, setReason] = useState<string>("");
-  const [resolvedDate, setResolvedDate] = useState<string>("2027-03-23");
+  const [resolvedDate, setResolvedDate] = useState<string>(asOfDate);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    const target = initialInvoice ?? openInvoices.find((i) => i.status === "Pending") ?? openInvoices[0];
+    const target =
+      initialInvoice ??
+      openInvoices.find((i) => i.status === "Pending") ??
+      openInvoices[0];
     if (target) {
       setSelectedId(target.id);
       setObjectionDate(target.delivery_date);
@@ -128,7 +137,8 @@ export function QualityDisputeModal({
             <div>
               <p className="mb-2 rounded-xl bg-blue-50 p-3 text-xs text-[#1864F2]">
                 Dispute logged on{" "}
-                <strong>{formatShortDate(targetInvoice.written_objection_date)}</strong>. Setting the resolution date starts the 45-day clock cleanly.
+                <strong>{formatShortDate(targetInvoice.written_objection_date)}</strong>.
+                Setting the resolution date starts the 45-day clock cleanly.
               </p>
               <label className="block text-xs font-semibold text-[#111827]">
                 Defect Resolved Date
@@ -157,7 +167,8 @@ export function QualityDisputeModal({
                     className="mt-1.5 w-full rounded-xl border border-[#E8EEF5] px-3 py-2 font-mono text-xs text-[#111827]"
                   />
                   <p className="mt-1 text-[11px] text-[#6B7280]">
-                    Must be within 15 days of delivery ({formatShortDate(targetInvoice.delivery_date)} to{" "}
+                    Must be within 15 days of delivery (
+                    {formatShortDate(targetInvoice.delivery_date)} to{" "}
                     {formatShortDate(addDaysIso(targetInvoice.delivery_date, 15))}).
                   </p>
                 </div>

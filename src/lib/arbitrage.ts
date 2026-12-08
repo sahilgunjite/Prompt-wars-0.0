@@ -75,8 +75,7 @@ function compoundMonthlyRests(
   const fullMonths = Math.floor(days / 30);
   const remainderDays = days % 30;
   const factor =
-    Math.pow(1 + monthlyRate, fullMonths) *
-    (1 + monthlyRate * (remainderDays / 30));
+    Math.pow(1 + monthlyRate, fullMonths) * (1 + monthlyRate * (remainderDays / 30));
   return Math.round(principal * (factor - 1) * 100) / 100;
 }
 
@@ -92,9 +91,7 @@ export function computeSection16Interest(params: {
 
   const nominalAnnual = Number((resolved.ratePercent * 3).toFixed(4));
   const monthlyRate = nominalAnnual / 100 / 12;
-  const effectiveAnnual = Number(
-    ((Math.pow(1 + monthlyRate, 12) - 1) * 100).toFixed(4)
-  );
+  const effectiveAnnual = Number(((Math.pow(1 + monthlyRate, 12) - 1) * 100).toFixed(4));
 
   const tier = invoice.vendor?.enterprise_tier;
   const activity = invoice.vendor?.activity_type;
@@ -127,11 +124,7 @@ export function computeSection16Interest(params: {
       (actualEndDate >= invoice.interest_commencement_date ? 1 : 0)
   );
 
-  const actualAccrued = compoundMonthlyRests(
-    invoice.amount,
-    nominalAnnual,
-    actualDays
-  );
+  const actualAccrued = compoundMonthlyRests(invoice.amount, nominalAnnual, actualDays);
 
   let projectedOnly = 0;
   if (invoice.status === "Pending") {
@@ -155,8 +148,7 @@ export function computeSection16Interest(params: {
   return {
     actualAccruedInterest: actualAccrued,
     projectedInterest: projectedOnly,
-    totalEstimatedInterest:
-      Math.round((actualAccrued + projectedOnly) * 100) / 100,
+    totalEstimatedInterest: Math.round((actualAccrued + projectedOnly) * 100) / 100,
     nominalAnnualRatePercent: nominalAnnual,
     effectiveAnnualizedRatePercent: effectiveAnnual,
     activeRbiRatePercent: resolved.ratePercent,
@@ -188,12 +180,8 @@ function isBetterSubset(
   }
 
   // Tie-break 1: earliest statutory deadlines
-  const candDeadlines = candIndices
-    .map((i) => items[i].deadline)
-    .sort();
-  const bestDeadlines = bestIndices
-    .map((i) => items[i].deadline)
-    .sort();
+  const candDeadlines = candIndices.map((i) => items[i].deadline).sort();
+  const bestDeadlines = bestIndices.map((i) => items[i].deadline).sort();
   const minLen = Math.min(candDeadlines.length, bestDeadlines.length);
   for (let i = 0; i < minLen; i++) {
     if (candDeadlines[i] !== bestDeadlines[i]) {
@@ -253,10 +241,7 @@ export function solveZeroOneKnapsack(
       }
 
       if (idx === n) {
-        if (
-          bestTax < 0 ||
-          isBetterSubset(curTax, current, bestTax, bestIndices, items)
-        ) {
+        if (bestTax < 0 || isBetterSubset(curTax, current, bestTax, bestIndices, items)) {
           bestTax = curTax;
           bestIndices = [...current];
         }
@@ -482,16 +467,13 @@ export function runLiquidityArbitrage(params: {
       0,
       Math.round((params.availableCashBudget - cashAllocated) * 100) / 100
     ),
-    estimatedTaxImpactProtected:
-      Math.round(estimatedTaxImpactProtected * 100) / 100,
+    estimatedTaxImpactProtected: Math.round(estimatedTaxImpactProtected * 100) / 100,
     unfundedTaxExposure: Math.round(unfundedTaxExposure * 100) / 100,
     workingCapitalPreserved: Math.round(workingCapitalPreserved * 100) / 100,
-    actualAccruedInterestTotal:
-      Math.round(actualAccruedInterestTotal * 100) / 100,
+    actualAccruedInterestTotal: Math.round(actualAccruedInterestTotal * 100) / 100,
     projectedInterestTotal: Math.round(projectedInterestTotal * 100) / 100,
     totalEstimatedInterestExposure:
-      Math.round((actualAccruedInterestTotal + projectedInterestTotal) * 100) /
-      100,
+      Math.round((actualAccruedInterestTotal + projectedInterestTotal) * 100) / 100,
     activeRbiRatePercent: activeRate.ratePercent,
     nominalSec16RatePercent: nominalRate,
     effectiveSec16RatePercent: effectiveRate,
