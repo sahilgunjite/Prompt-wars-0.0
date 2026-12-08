@@ -44,19 +44,19 @@ export function TopBar({
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#E8EEF5] bg-white">
-      <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
         {/* Left: Mobile Menu + Search Input */}
-        <div className="flex flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onOpenMobileNav}
             aria-label="Open navigation menu"
-            className="cursor-pointer rounded-xl border border-[#E8EEF5] p-2 text-[#6B7280] hover:bg-[#F5F7FB] hover:text-[#111827] lg:hidden"
+            className="shrink-0 cursor-pointer rounded-xl border border-[#E8EEF5] p-2 text-[#6B7280] hover:bg-[#F5F7FB] hover:text-[#111827] lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="relative w-full max-w-md">
+          <div className="relative min-w-0 w-full max-w-md">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
             <input
               ref={inputRef}
@@ -64,7 +64,7 @@ export function TopBar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search vendor, invoice #, or Udyam..."
-              className="w-full rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] py-2 pl-10 pr-16 text-xs text-[#111827] placeholder-[#94A3B8] transition focus:border-[#1864F2] focus:bg-white focus:outline-none"
+              className="w-full min-w-0 rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] py-2 pl-10 pr-3 text-xs text-[#111827] placeholder-[#94A3B8] transition focus:border-[#1864F2] focus:bg-white focus:outline-none sm:pr-16"
             />
             <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#E8EEF5] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B7280] sm:inline-block">
               ⌘ + K
@@ -73,14 +73,14 @@ export function TopBar({
         </div>
 
         {/* Right: Regime Pill, Notification Bell, Profile */}
-        <div className="flex items-center gap-3">
-          <div className="relative hidden sm:block">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="relative hidden md:block">
             <Calendar className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B7280]" />
             <select
               aria-label="Select tax regime"
               value={taxRegime}
               onChange={(e) => onTaxRegimeChange(e.target.value as TaxRegime)}
-              className="cursor-pointer appearance-none rounded-xl border border-[#E8EEF5] bg-white py-1.5 pl-8 pr-8 text-xs font-medium text-[#111827] transition hover:bg-[#F5F7FB] focus:border-[#1864F2] focus:outline-none"
+              className="max-w-[215px] cursor-pointer appearance-none truncate rounded-xl border border-[#E8EEF5] bg-white py-1.5 pl-8 pr-7 text-xs font-medium text-[#111827] transition hover:bg-[#F5F7FB] focus:border-[#1864F2] focus:outline-none"
             >
               <option value="ITA_2025_37_2_G">FY 2026–27 (Sec 37(2)(g))</option>
               <option value="ITA_1961_43BH">FY 2025–26 (Sec 43B(h))</option>
@@ -108,15 +108,15 @@ export function TopBar({
             )}
           </button>
 
-          <div className="flex items-center gap-2.5 pl-1">
+          <div className="flex items-center gap-2 pl-0.5 sm:gap-2.5 sm:pl-1">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white ${
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
                 isSandboxActive ? "bg-emerald-600" : "bg-[#1864F2]"
               }`}
             >
               {isSandboxActive ? "JS" : "SM"}
             </div>
-            <div className="hidden text-left md:block">
+            <div className="hidden text-left xl:block">
               <div className="text-xs font-semibold leading-tight text-[#111827]">
                 {isSandboxActive ? "Judge Sandbox" : "Read-Only Preview"}
               </div>
@@ -125,6 +125,23 @@ export function TopBar({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Compact Tax Regime Switcher on Mobile & Small Tablet (< 768px) */}
+      <div className="border-t border-[#E8EEF5] bg-[#F5F7FB]/60 px-4 py-1.5 md:hidden">
+        <div className="relative flex items-center">
+          <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#6B7280]" />
+          <select
+            aria-label="Select tax regime mobile"
+            value={taxRegime}
+            onChange={(e) => onTaxRegimeChange(e.target.value as TaxRegime)}
+            className="w-full cursor-pointer appearance-none rounded-lg border border-[#E8EEF5] bg-white py-1 pl-8 pr-7 text-xs font-medium text-[#111827] focus:border-[#1864F2] focus:outline-none"
+          >
+            <option value="ITA_2025_37_2_G">FY 2026–27 (Sec 37(2)(g))</option>
+            <option value="ITA_1961_43BH">FY 2025–26 (Sec 43B(h))</option>
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#6B7280]" />
         </div>
       </div>
     </header>

@@ -601,22 +601,22 @@ export default function DashboardPage() {
       <div
         aria-busy="true"
         aria-label="Loading TaxShield dashboard"
-        className="min-h-screen bg-[#F5F7FB] lg:pl-60"
+        className="min-h-screen bg-[#F5F7FB] lg:pl-56 xl:pl-60"
       >
         <div className="h-16 border-b border-[#E8EEF5] bg-white px-6 py-4">
-          <div className="h-8 w-72 animate-pulse rounded-xl bg-slate-200" />
+          <div className="h-8 w-72 max-w-full animate-pulse rounded-xl bg-slate-200" />
         </div>
-        <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
           <div className="h-9 w-56 animate-pulse rounded-xl bg-slate-200" />
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {[0, 1, 2, 3].map((k) => (
               <div key={k} className="saas-card h-32 animate-pulse bg-white/80 p-5" />
             ))}
           </div>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="saas-card h-64 animate-pulse bg-white/80 lg:col-span-5" />
-            <div className="saas-card h-64 animate-pulse bg-white/80 lg:col-span-4" />
-            <div className="saas-card h-64 animate-pulse bg-white/80 lg:col-span-3" />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12">
+            <div className="saas-card h-64 animate-pulse bg-white/80 md:col-span-2 xl:col-span-5" />
+            <div className="saas-card h-64 animate-pulse bg-white/80 xl:col-span-4" />
+            <div className="saas-card h-64 animate-pulse bg-white/80 xl:col-span-3" />
           </div>
         </div>
       </div>
@@ -624,7 +624,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FB] lg:pl-60">
+    <div className="min-h-screen bg-[#F5F7FB] lg:pl-56 xl:pl-60">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#1864F2] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -663,7 +663,7 @@ export default function DashboardPage() {
 
       <main
         id="main-content"
-        className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 pb-20 sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-[1600px] space-y-5 px-4 pt-6 pb-20 sm:px-6 lg:px-8"
       >
         {errorBanner && (
           <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">

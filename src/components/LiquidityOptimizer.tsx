@@ -58,7 +58,7 @@ export function LiquidityOptimizer({
   const pctPreserved = Math.max(0, 100 - pctPayNow - pctUnfunded);
 
   return (
-    <section className="saas-card p-5 sm:p-6">
+    <section className="saas-card min-w-0 p-4 sm:p-6">
       <div className="flex flex-col gap-4 border-b border-[#E8EEF5] pb-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -79,7 +79,7 @@ export function LiquidityOptimizer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[#E3E8EE] bg-[#F6F9FC] p-0.5">
+          <div className="flex flex-wrap rounded-lg border border-[#E3E8EE] bg-[#F6F9FC] p-0.5">
             <button
               type="button"
               onClick={() => onChangeTaxRegime("ITA_1961_43BH")}
@@ -134,8 +134,8 @@ export function LiquidityOptimizer({
       </div>
 
       {/* Controls Grid */}
-      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 lg:col-span-5">
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 md:col-span-2 xl:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="cash-budget-input"
@@ -208,7 +208,7 @@ export function LiquidityOptimizer({
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 lg:col-span-3">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 xl:col-span-3">
           <label
             htmlFor="tax-slab-select"
             className="block text-xs font-semibold text-[#0A2540]"
@@ -252,7 +252,7 @@ export function LiquidityOptimizer({
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 lg:col-span-4">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 xl:col-span-4">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="rbi-rate-input"
@@ -280,7 +280,7 @@ export function LiquidityOptimizer({
               </a>
             )}
           </div>
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             <input
               id="rbi-rate-input"
               type="number"
@@ -354,12 +354,12 @@ export function LiquidityOptimizer({
 
       {/* 4 Tabular-Nums KPI Cards */}
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Estimated Tax Impact Protected</span>
-            <ShieldCheck className="h-4 w-4 text-[#635BFF]" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#635BFF]" />
           </div>
-          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#0A2540]">
+          <p className="tabular-nums mt-2 text-[clamp(1.15rem,1.45vw,1.5rem)] font-semibold tracking-tight text-[#0A2540]">
             {formatInr(summary.estimatedTaxImpactProtected)}
           </p>
           <p className="mt-1 text-[11px] text-[#697386]">
@@ -368,17 +368,17 @@ export function LiquidityOptimizer({
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Unfunded Tax Exposure</span>
             <AlertTriangle
-              className={`h-4 w-4 ${
+              className={`h-4 w-4 shrink-0 ${
                 summary.unfundedTaxExposure > 0 ? "text-[#DF1B41]" : "text-emerald-600"
               }`}
             />
           </div>
           <p
-            className={`tabular-nums mt-2 text-2xl font-semibold tracking-tight ${
+            className={`tabular-nums mt-2 text-[clamp(1.15rem,1.45vw,1.5rem)] font-semibold tracking-tight ${
               summary.unfundedTaxExposure > 0 ? "text-[#DF1B41]" : "text-emerald-700"
             }`}
           >
@@ -390,12 +390,12 @@ export function LiquidityOptimizer({
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Working Capital Preserved</span>
-            <Wallet className="h-4 w-4 text-[#0E9F6E]" />
+            <Wallet className="h-4 w-4 shrink-0 text-[#0E9F6E]" />
           </div>
-          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#0A2540]">
+          <p className="tabular-nums mt-2 text-[clamp(1.15rem,1.45vw,1.5rem)] font-semibold tracking-tight text-[#0A2540]">
             {formatInr(summary.workingCapitalPreserved)}
           </p>
           <p className="mt-1 text-[11px] text-[#697386]">
@@ -404,12 +404,12 @@ export function LiquidityOptimizer({
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Est. Sec. 16 Compound Interest</span>
-            <TrendingUp className="h-4 w-4 text-[#D97706]" />
+            <TrendingUp className="h-4 w-4 shrink-0 text-[#D97706]" />
           </div>
-          <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[#0A2540]">
+          <p className="tabular-nums mt-2 text-[clamp(1.15rem,1.45vw,1.5rem)] font-semibold tracking-tight text-[#0A2540]">
             {formatInr(summary.totalEstimatedInterestExposure)}
           </p>
           <p className="mt-1 text-[11px] text-[#697386]">

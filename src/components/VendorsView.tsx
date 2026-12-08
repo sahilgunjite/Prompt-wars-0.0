@@ -60,7 +60,10 @@ export function VendorsView({
                 : "bg-slate-100 text-slate-600";
 
           return (
-            <div key={v.id} className="saas-card flex flex-col justify-between p-5">
+            <div
+              key={v.id}
+              className="saas-card flex min-w-0 flex-col justify-between p-5"
+            >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>

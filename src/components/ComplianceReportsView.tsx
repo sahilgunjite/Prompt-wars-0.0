@@ -45,7 +45,7 @@ export function ComplianceReportsView({
       </div>
 
       {/* Form MSME-1 Preview Table */}
-      <div className="saas-card overflow-hidden">
+      <div className="saas-card min-w-0 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EEF5] px-5 py-4">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="h-4 w-4 text-[#1864F2]" />

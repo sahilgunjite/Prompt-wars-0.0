@@ -164,7 +164,7 @@ export function InvoiceLedgerTable({
   ];
 
   return (
-    <section className="saas-card overflow-hidden">
+    <section className="saas-card min-w-0 overflow-hidden">
       <div className="flex flex-col gap-3 border-b border-[#E8EEF5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-[#111827]">
@@ -369,7 +369,7 @@ export function InvoiceLedgerTable({
             </tbody>
           </table>
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[#E8EEF5] bg-[#F5F7FB]/50 px-5 py-3 text-xs text-[#6B7280]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8EEF5] bg-[#F5F7FB]/50 px-4 py-3 text-xs text-[#6B7280] sm:px-5">
               <span className="tabular-nums">
                 Showing {(safePage - 1) * pageSize + 1}–
                 {Math.min(safePage * pageSize, filtered.length)} of {filtered.length}{" "}

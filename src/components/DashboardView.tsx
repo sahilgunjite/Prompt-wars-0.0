@@ -316,19 +316,19 @@ export function DashboardView({
       )}
 
       {/* Row 1: 4 Equal KPI Summary Cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="saas-card p-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+        <div className="saas-card min-w-0 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-[#1864F2]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#1864F2]">
               <Wallet className="h-5 w-5" />
             </div>
-            <span className="text-xs font-medium text-[#6B7280]">
+            <span className="truncate text-xs font-medium text-[#6B7280]">
               Total Covered Payables
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
                 {formatInr(totalCoveredPayables)}
               </div>
               <div className="mt-1 text-xs font-medium text-[#1864F2]">
@@ -343,26 +343,26 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="saas-card p-5">
+        <div className="saas-card min-w-0 p-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <span className="text-xs font-medium text-[#6B7280]">
+              <span className="truncate text-xs font-medium text-[#6B7280]">
                 Tax Shield Protected
               </span>
             </div>
             <span
               title={`${regimeCitation}: Paying eligible MSMEs on time preserves this tax deduction in the current FY.`}
-              className="cursor-help text-[#94A3B8] hover:text-[#111827]"
+              className="shrink-0 cursor-help text-[#94A3B8] hover:text-[#111827]"
             >
               <Info className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
                 {formatInr(summary.estimatedTaxImpactProtected)}
               </div>
               <div className="mt-1 text-xs font-medium text-emerald-600">
@@ -377,16 +377,18 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="saas-card p-5">
+        <div className="saas-card min-w-0 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-50 text-violet-600">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600">
               <CheckCircle2 className="h-5 w-5" />
             </div>
-            <span className="text-xs font-medium text-[#6B7280]">Paid On Time</span>
+            <span className="truncate text-xs font-medium text-[#6B7280]">
+              Paid On Time
+            </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
                 {formatInr(paidTotal)}
               </div>
               <div className="mt-1 text-xs font-medium text-emerald-600">
@@ -403,26 +405,26 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="saas-card p-5">
+        <div className="saas-card min-w-0 p-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-600">
                 <Clock className="h-5 w-5" />
               </div>
-              <span className="text-xs font-medium text-[#6B7280]">
+              <span className="truncate text-xs font-medium text-[#6B7280]">
                 Critical &lt; 7 Days
               </span>
             </div>
             <span
               title={`${regimeCitation} & Section 16 MSMED Act (18.75% p.a. compound interest if unpaid after deadline).`}
-              className="cursor-help text-[#94A3B8] hover:text-[#111827]"
+              className="shrink-0 cursor-help text-[#94A3B8] hover:text-[#111827]"
             >
               <Info className="h-3.5 w-3.5" />
             </span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-2xl font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
                 {formatInr(criticalTotal)}
               </div>
               <div
@@ -444,11 +446,11 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Row 2: 3-Column Bento Grid (5 : 4 : 3) */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Row 2: 3-Column Bento Grid (5 : 4 : 3 on >=1280px, 2-col on tablet/small laptop) */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-12">
         {/* Left Card (5 cols): Cash Outflow vs. Tax Saved */}
-        <div className="saas-card flex flex-col p-5 lg:col-span-5">
-          <div className="flex items-center justify-between gap-2">
+        <div className="saas-card flex min-w-0 flex-col p-5 md:col-span-2 xl:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-[#111827]">
               Cash Outflow vs. Tax Saved
             </h2>
@@ -462,7 +464,7 @@ export function DashboardView({
               <option value="q4_crunch">Q4 Crunch</option>
             </select>
           </div>
-          <div className="mt-2 flex items-center gap-4 text-[11px] font-medium text-[#6B7280]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-[#6B7280]">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[#1864F2]" />
               Scheduled MSME Payments
@@ -473,8 +475,13 @@ export function DashboardView({
             </span>
           </div>
 
-          <div className="relative mt-4">
-            <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full overflow-visible">
+          <div className="relative mt-4 min-w-0">
+            <svg
+              role="img"
+              aria-label="Cash Outflow versus Tax Saved line chart"
+              viewBox={`0 0 ${chartW} ${chartH}`}
+              className="h-auto w-full max-h-56 overflow-hidden"
+            >
               <defs>
                 <linearGradient id="overviewBlueFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#1864F2" stopOpacity="0.16" />
@@ -578,7 +585,7 @@ export function DashboardView({
         </div>
 
         {/* Middle Card (4 cols): Urgent MSME Vendors */}
-        <div className="saas-card flex flex-col justify-between p-5 lg:col-span-4">
+        <div className="saas-card flex min-w-0 flex-col justify-between p-5 xl:col-span-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-[#111827]">
               Urgent MSME Vendors
@@ -666,7 +673,7 @@ export function DashboardView({
         </div>
 
         {/* Right Column (3 cols): Stacked Status Card + Quick Actions */}
-        <div className="flex flex-col gap-5 lg:col-span-3">
+        <div className="flex min-w-0 flex-col gap-5 xl:col-span-3">
           <div className="rounded-2xl border border-[#DCE8FF] bg-[#EAF2FF] p-5 text-center shadow-sm">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-xs">
               {needsAction ? (
@@ -733,11 +740,11 @@ export function DashboardView({
       </div>
 
       {/* Row 3: Bottom 2-Column Section (8 cols Linear 5-Col Table : 4 cols Tax-Shield Summary) */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Linear 5-Column Priority Invoices Table */}
-        <div className="saas-card overflow-hidden lg:col-span-8">
-          <div className="flex items-center justify-between border-b border-[#E8EEF5] px-5 py-4">
-            <div>
+        <div className="saas-card min-w-0 overflow-hidden xl:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8EEF5] px-5 py-4">
+            <div className="min-w-0">
               <h2 className="text-base font-semibold text-[#111827]">
                 Priority Invoices
               </h2>
@@ -748,14 +755,14 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigateTab("invoices")}
-              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#1864F2] hover:underline"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-[#1864F2] hover:underline"
             >
               View All <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full min-w-[540px] border-collapse text-left xl:min-w-0">
               <thead>
                 <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB]/70 text-xs font-semibold text-[#6B7280]">
                   <th className="px-4 py-3">Vendor</th>
@@ -882,7 +889,7 @@ export function DashboardView({
         </div>
 
         {/* Right Card (4 cols): Tax-Shield Summary */}
-        <div className="saas-card flex flex-col justify-between p-5 lg:col-span-4">
+        <div className="saas-card flex min-w-0 flex-col justify-between p-5 xl:col-span-4">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[#111827]">
@@ -912,7 +919,11 @@ export function DashboardView({
           </div>
 
           <div className="mt-4">
-            <svg viewBox="0 0 280 86" className="h-24 w-full overflow-visible">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 280 86"
+              className="aspect-[280/86] h-auto max-h-28 w-full overflow-hidden"
+            >
               <defs>
                 <linearGradient id="summaryGreenFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#10B981" stopOpacity="0.25" />

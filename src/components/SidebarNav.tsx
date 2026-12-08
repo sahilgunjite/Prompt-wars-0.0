@@ -51,7 +51,7 @@ export function SidebarNav({
   onCloseMobile,
 }: SidebarNavProps) {
   const sidebarContent = (
-    <div className="flex h-full w-60 flex-col bg-[#162038] px-4 py-5 text-white">
+    <div className="flex h-full w-56 flex-col overflow-y-auto bg-[#162038] px-4 py-5 text-white xl:w-60">
       {/* Logo Row */}
       <div className="flex items-center justify-between px-2 pb-6">
         <div className="flex items-center gap-2.5">
@@ -160,7 +160,7 @@ export function SidebarNav({
   return (
     <>
       {/* Fixed Desktop Sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-60 lg:block">
+      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-56 lg:block xl:w-60">
         {sidebarContent}
       </aside>
 
