@@ -16,7 +16,7 @@ export function FloatingSandboxPill({
   if (!isSandboxActive) return null;
 
   return (
-    <div className="no-print fixed bottom-4 left-1/2 z-40 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 lg:left-[calc(50%+112px)] xl:left-[calc(50%+120px)]">
+    <div className="no-print fixed bottom-4 left-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 lg:left-[calc(50%+112px)] xl:left-[calc(50%+120px)]">
       <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-[#162038]/95 px-3 py-1.5 text-xs text-white shadow-xl backdrop-blur sm:gap-3 sm:px-4 sm:py-2">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-emerald-300">
           <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />

@@ -55,7 +55,7 @@ function MiniSparkline({
     <svg
       aria-hidden="true"
       viewBox="0 0 96 36"
-      className="h-8 w-14 shrink-0 overflow-hidden xl:w-16"
+      className="h-8 w-12 shrink-0 overflow-hidden sm:w-14 2xl:w-16"
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -190,8 +190,8 @@ export function DashboardView({
   );
 
   const chartW = 420;
-  const chartH = 180;
-  const padX = 36;
+  const chartH = 192;
+  const padX = 40;
   const padY = 18;
   const plotW = chartW - padX * 2;
   const plotH = chartH - padY * 2;
@@ -261,7 +261,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={onOpenAddInvoice}
-          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1864F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#1864F2]/25 transition hover:bg-[#1557D0]"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1864F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#1864F2]/25 transition hover:bg-[#1557D0] sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           Add Invoice
@@ -308,7 +308,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={onOpenSimulator}
-            className="shrink-0 cursor-pointer rounded-xl bg-[#111827] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
+            className="w-full shrink-0 cursor-pointer rounded-xl bg-[#111827] px-3.5 py-2 text-center text-xs font-semibold text-white transition hover:bg-[#1F2937] sm:w-auto"
           >
             Optimize Payment
           </button>
@@ -317,7 +317,7 @@ export function DashboardView({
 
       {/* Row 1: 4 Equal KPI Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
-        <div className="saas-card min-w-0 p-5">
+        <div className="saas-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#1864F2]">
               <Wallet className="h-5 w-5" />
@@ -328,7 +328,7 @@ export function DashboardView({
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.1rem,1.35vw,1.5rem)] font-bold leading-tight tracking-tight text-[#111827]">
                 {formatInr(totalCoveredPayables)}
               </div>
               <div className="mt-1 text-xs font-medium text-[#1864F2]">
@@ -343,7 +343,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="saas-card min-w-0 p-5">
+        <div className="saas-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
@@ -362,7 +362,7 @@ export function DashboardView({
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.1rem,1.35vw,1.5rem)] font-bold leading-tight tracking-tight text-[#111827]">
                 {formatInr(summary.estimatedTaxImpactProtected)}
               </div>
               <div className="mt-1 text-xs font-medium text-emerald-600">
@@ -377,7 +377,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="saas-card min-w-0 p-5">
+        <div className="saas-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600">
               <CheckCircle2 className="h-5 w-5" />
@@ -388,7 +388,7 @@ export function DashboardView({
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.1rem,1.35vw,1.5rem)] font-bold leading-tight tracking-tight text-[#111827]">
                 {formatInr(paidTotal)}
               </div>
               <div className="mt-1 text-xs font-medium text-emerald-600">
@@ -405,7 +405,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <div className="saas-card min-w-0 p-5">
+        <div className="saas-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-600">
@@ -424,7 +424,7 @@ export function DashboardView({
           </div>
           <div className="mt-3 flex items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="tabular-nums text-[clamp(1.15rem,1.45vw,1.5rem)] font-bold tracking-tight text-[#111827]">
+              <div className="tabular-nums text-[clamp(1.1rem,1.35vw,1.5rem)] font-bold leading-tight tracking-tight text-[#111827]">
                 {formatInr(criticalTotal)}
               </div>
               <div
@@ -475,12 +475,12 @@ export function DashboardView({
             </span>
           </div>
 
-          <div className="relative mt-4 min-w-0">
+          <div className="relative mx-auto mt-4 w-full max-w-[560px] min-w-0 flex-1 xl:max-w-none">
             <svg
               role="img"
               aria-label="Cash Outflow versus Tax Saved line chart"
               viewBox={`0 0 ${chartW} ${chartH}`}
-              className="h-auto w-full max-h-56 overflow-hidden"
+              className="block h-auto w-full"
             >
               <defs>
                 <linearGradient id="overviewBlueFill" x1="0" y1="0" x2="0" y2="1">
@@ -534,7 +534,7 @@ export function DashboardView({
                 <g key={pt.label}>
                   <text
                     x={pt.x}
-                    y={chartH - 2}
+                    y={chartH - 6}
                     textAnchor="middle"
                     className="fill-[#6B7280] text-[10px]"
                   >
@@ -550,6 +550,9 @@ export function DashboardView({
                     className="cursor-pointer"
                     onMouseEnter={() => setHoveredMonthIdx(idx)}
                     onMouseLeave={() => setHoveredMonthIdx(null)}
+                    onClick={() =>
+                      setHoveredMonthIdx((prev) => (prev === idx ? null : idx))
+                    }
                   />
                   <circle
                     cx={taxPts[idx].x}
@@ -561,13 +564,16 @@ export function DashboardView({
                     className="cursor-pointer"
                     onMouseEnter={() => setHoveredMonthIdx(idx)}
                     onMouseLeave={() => setHoveredMonthIdx(null)}
+                    onClick={() =>
+                      setHoveredMonthIdx((prev) => (prev === idx ? null : idx))
+                    }
                   />
                 </g>
               ))}
             </svg>
 
             {hoveredMonthIdx !== null && chartSeries[hoveredMonthIdx] && (
-              <div className="mt-2 flex items-center justify-between rounded-lg bg-[#F5F7FB] px-3 py-1.5 text-[11px] text-[#111827]">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F5F7FB] px-3 py-1.5 text-[11px] text-[#111827]">
                 <span className="font-semibold">
                   {chartSeries[hoveredMonthIdx].label} Projection
                 </span>
@@ -639,7 +645,7 @@ export function DashboardView({
                           <div className="truncate text-sm font-semibold text-[#111827]">
                             {inv.vendor?.name}
                           </div>
-                          <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] text-[#6B7280]">
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#6B7280]">
                             <span className="rounded bg-[#F5F7FB] px-1.5 py-0.5 font-medium text-[#111827]">
                               {inv.vendor?.enterprise_tier}
                             </span>
@@ -699,40 +705,40 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="saas-card p-4">
+          <div className="saas-card flex flex-1 flex-col justify-between p-4">
             <h3 className="mb-3 text-sm font-semibold text-[#111827]">Quick Actions</h3>
             <div className="space-y-2">
               <button
                 type="button"
                 onClick={onOpenAddInvoice}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3.5 py-2 text-left text-xs font-medium text-[#111827] transition hover:bg-slate-50"
+                className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3 py-2 text-left text-xs font-medium leading-snug text-[#111827] transition hover:bg-slate-50"
               >
-                <Plus className="h-4 w-4 text-[#1864F2]" />
-                Add / Parse Invoice
+                <Plus className="h-4 w-4 shrink-0 text-[#1864F2]" />
+                <span className="min-w-0">Add / Parse Invoice</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenSimulator}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3.5 py-2 text-left text-xs font-medium text-[#111827] transition hover:bg-slate-50"
+                className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3 py-2 text-left text-xs font-medium leading-snug text-[#111827] transition hover:bg-slate-50"
               >
-                <Calculator className="h-4 w-4 text-emerald-600" />
-                March 31 Tax Simulator
+                <Calculator className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span className="min-w-0">March 31 Tax Simulator</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenDisputeModal()}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3.5 py-2 text-left text-xs font-medium text-[#111827] transition hover:bg-slate-50"
+                className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3 py-2 text-left text-xs font-medium leading-snug text-[#111827] transition hover:bg-slate-50"
               >
-                <MessageSquareWarning className="h-4 w-4 text-amber-600" />
-                Log Quality Dispute
+                <MessageSquareWarning className="h-4 w-4 shrink-0 text-amber-600" />
+                <span className="min-w-0">Log Quality Dispute</span>
               </button>
               <button
                 type="button"
                 onClick={onExportMsme1}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3.5 py-2 text-left text-xs font-medium text-[#111827] transition hover:bg-slate-50"
+                className="flex w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-[#E8EEF5] px-3 py-2 text-left text-xs font-medium leading-snug text-[#111827] transition hover:bg-slate-50"
               >
-                <Download className="h-4 w-4 text-violet-600" />
-                Export Form MSME-1 CSV
+                <Download className="h-4 w-4 shrink-0 text-violet-600" />
+                <span className="min-w-0">Export Form MSME-1 CSV</span>
               </button>
             </div>
           </div>
@@ -761,8 +767,8 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[540px] border-collapse text-left xl:min-w-0">
+          <div className="overflow-x-auto overscroll-x-contain">
+            <table className="w-full min-w-[600px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB]/70 text-xs font-semibold text-[#6B7280]">
                   <th className="px-4 py-3">Vendor</th>
@@ -904,8 +910,8 @@ export function DashboardView({
             </div>
 
             <p className="mt-4 text-xs text-[#6B7280]">Total Tax Saved</p>
-            <div className="mt-1 flex items-baseline gap-2.5">
-              <span className="tabular-nums text-3xl font-bold tracking-tight text-[#111827]">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span className="tabular-nums text-[clamp(1.45rem,2vw,1.875rem)] font-bold leading-tight tracking-tight text-[#111827]">
                 {formatInr(summary.estimatedTaxImpactProtected)}
               </span>
               <span className="tabular-nums text-xs font-semibold text-emerald-600">
@@ -922,7 +928,8 @@ export function DashboardView({
             <svg
               aria-hidden="true"
               viewBox="0 0 280 86"
-              className="aspect-[280/86] h-auto max-h-28 w-full overflow-hidden"
+              preserveAspectRatio="none"
+              className="block h-20 w-full overflow-hidden sm:h-24"
             >
               <defs>
                 <linearGradient id="summaryGreenFill" x1="0" y1="0" x2="0" y2="1">

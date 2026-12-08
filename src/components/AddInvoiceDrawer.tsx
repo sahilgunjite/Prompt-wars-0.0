@@ -221,7 +221,7 @@ export function AddInvoiceDrawer({
     >
       <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E8EEF5] px-6 py-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#E8EEF5] px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h3 className="text-lg font-bold text-[#111827]">Add MSME Invoice</h3>
             <p className="text-xs text-[#6B7280]">
@@ -238,7 +238,7 @@ export function AddInvoiceDrawer({
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
           {/* Highlighted Quick Auto-Fill Box */}
           <div className="rounded-2xl border border-[#DCE8FF] bg-[#EAF2FF]/70 p-4">
             <div className="flex items-center justify-between gap-2">
@@ -499,7 +499,7 @@ export function AddInvoiceDrawer({
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={onClose}

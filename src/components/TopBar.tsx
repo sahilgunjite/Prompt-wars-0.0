@@ -44,7 +44,7 @@ export function TopBar({
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#E8EEF5] bg-white">
-      <div className="flex min-h-16 flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-2.5 px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-6 lg:px-8">
         {/* Left: Mobile Menu + Search Input */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
           <button
@@ -64,7 +64,7 @@ export function TopBar({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search vendor, invoice #, or Udyam..."
-              className="w-full min-w-0 rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] py-2 pl-10 pr-3 text-xs text-[#111827] placeholder-[#94A3B8] transition focus:border-[#1864F2] focus:bg-white focus:outline-none sm:pr-16"
+              className="w-full min-w-0 rounded-xl border border-[#E8EEF5] bg-[#F5F7FB] py-2 pl-10 pr-3 text-xs text-[#111827] placeholder-[#94A3B8] transition focus:border-[#1864F2] focus:bg-white focus:outline-none sm:pr-16 [&::-webkit-search-cancel-button]:hidden"
             />
             <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#E8EEF5] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B7280] sm:inline-block">
               ⌘ + K

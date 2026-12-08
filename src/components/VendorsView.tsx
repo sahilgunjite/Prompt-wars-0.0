@@ -66,14 +66,16 @@ export function VendorsView({
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#111827]">{v.name}</h3>
-                    <p className="mt-0.5 font-mono text-xs text-[#6B7280]">
+                  <div className="min-w-0">
+                    <h3 className="break-words text-sm font-bold text-[#111827]">
+                      {v.name}
+                    </h3>
+                    <p className="mt-0.5 break-all font-mono text-xs text-[#6B7280]">
                       {v.udyam_number ?? "No Udyam Number"}
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tierBadgeCls}`}
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tierBadgeCls}`}
                   >
                     {v.enterprise_tier}
                   </span>
@@ -113,7 +115,7 @@ export function VendorsView({
                 )}
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#E8EEF5] pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEF5] pt-3">
                 <div>
                   <div className="text-[11px] text-[#6B7280]">
                     {invoiceCount} Invoice(s)

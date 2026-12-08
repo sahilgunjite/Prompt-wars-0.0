@@ -202,7 +202,7 @@ export function InvoiceLedgerTable({
           No invoices match your search or selected filter.
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[840px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB]/80 text-xs font-semibold text-[#6B7280]">
@@ -235,7 +235,7 @@ export function InvoiceLedgerTable({
                       isSelected ? "bg-[#1864F2]/[0.04]" : "bg-white"
                     }`}
                   >
-                    <td className="px-5 py-3.5 font-mono font-semibold text-[#111827]">
+                    <td className="whitespace-nowrap px-5 py-3.5 font-mono font-semibold text-[#111827]">
                       {inv.invoice_number}
                     </td>
 
@@ -265,13 +265,13 @@ export function InvoiceLedgerTable({
                       </div>
                     </td>
 
-                    <td className="px-4 py-3.5 text-[#6B7280]">
+                    <td className="whitespace-nowrap px-4 py-3.5 text-[#6B7280]">
                       {inv.acceptance_date
                         ? formatShortDate(inv.acceptance_date)
                         : "Paused"}
                     </td>
 
-                    <td className="px-4 py-3.5">
+                    <td className="whitespace-nowrap px-4 py-3.5">
                       {inv.final_statutory_payment_deadline ? (
                         <div>
                           <div className="font-semibold text-[#111827]">
@@ -301,17 +301,17 @@ export function InvoiceLedgerTable({
                       )}
                     </td>
 
-                    <td className="tabular-nums px-4 py-3.5 text-right font-semibold text-[#111827]">
+                    <td className="tabular-nums whitespace-nowrap px-4 py-3.5 text-right font-semibold text-[#111827]">
                       {formatInr(Number(inv.amount))}
                     </td>
 
-                    <td className="tabular-nums px-4 py-3.5 text-right font-semibold text-[#111827]">
+                    <td className="tabular-nums whitespace-nowrap px-4 py-3.5 text-right font-semibold text-[#111827]">
                       {alloc && alloc.estimatedTaxImpact > 0
                         ? formatInr(alloc.estimatedTaxImpact)
                         : "—"}
                     </td>
 
-                    <td className="px-4 py-3.5">
+                    <td className="whitespace-nowrap px-4 py-3.5">
                       {alloc && (
                         <span
                           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -324,7 +324,7 @@ export function InvoiceLedgerTable({
                     </td>
 
                     <td
-                      className="px-4 py-3.5 text-right"
+                      className="whitespace-nowrap px-4 py-3.5 text-right"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {inv.status === "Paid" ? (

@@ -104,7 +104,7 @@ export function LiquidityOptimizer({
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-[#E3E8EE] bg-white px-2.5 py-1">
+          <div className="flex w-full items-center justify-between gap-1.5 rounded-lg border border-[#E3E8EE] bg-white px-2.5 py-1 sm:w-auto sm:justify-start">
             <label
               htmlFor="as-of-date"
               className="text-[11px] font-medium text-[#697386]"
@@ -136,7 +136,7 @@ export function LiquidityOptimizer({
       {/* Controls Grid */}
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
         <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 md:col-span-2 xl:col-span-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="cash-budget-input"
               className="text-xs font-semibold text-[#0A2540]"
@@ -253,7 +253,7 @@ export function LiquidityOptimizer({
         </div>
 
         <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-[#F6F9FC]/60 p-4 xl:col-span-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="rbi-rate-input"
               className="text-xs font-semibold text-[#0A2540]"
@@ -354,7 +354,7 @@ export function LiquidityOptimizer({
 
       {/* 4 Tabular-Nums KPI Cards */}
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Estimated Tax Impact Protected</span>
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#635BFF]" />
@@ -368,7 +368,7 @@ export function LiquidityOptimizer({
           </p>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Unfunded Tax Exposure</span>
             <AlertTriangle
@@ -390,7 +390,7 @@ export function LiquidityOptimizer({
           </p>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Working Capital Preserved</span>
             <Wallet className="h-4 w-4 shrink-0 text-[#0E9F6E]" />
@@ -404,7 +404,7 @@ export function LiquidityOptimizer({
           </p>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-[#E3E8EE] bg-white p-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#E3E8EE] bg-white p-4">
           <div className="flex items-center justify-between text-xs font-medium text-[#425466]">
             <span>Est. Sec. 16 Compound Interest</span>
             <TrendingUp className="h-4 w-4 shrink-0 text-[#D97706]" />

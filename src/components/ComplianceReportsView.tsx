@@ -37,7 +37,7 @@ export function ComplianceReportsView({
         <button
           type="button"
           onClick={onExportMsme1}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1864F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1557D0]"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1864F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1557D0] sm:w-auto"
         >
           <Download className="h-4 w-4" />
           Download Form MSME-1 Draft CSV
@@ -58,7 +58,7 @@ export function ComplianceReportsView({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[700px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#E8EEF5] bg-[#F5F7FB] font-semibold text-[#6B7280]">
@@ -118,7 +118,7 @@ export function ComplianceReportsView({
       </div>
 
       {/* Plain-English Legal Rules Guide */}
-      <div className="saas-card p-6">
+      <div className="saas-card p-4 sm:p-6">
         <div className="flex items-center gap-2 border-b border-[#E8EEF5] pb-3">
           <BookOpen className="h-4 w-4 text-[#1864F2]" />
           <h2 className="text-base font-semibold text-[#111827]">

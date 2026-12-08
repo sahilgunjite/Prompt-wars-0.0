@@ -86,8 +86,8 @@ export function AlertPreviewModal({
       aria-label="Brevo Alert Check"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A2540]/40 p-4 backdrop-blur-[1px]"
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#E3E8EE] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E3E8EE] px-6 py-4">
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#E3E8EE] bg-white shadow-2xl">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E3E8EE] px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-[#635BFF]" />
             <h3 className="text-base font-semibold text-[#0A2540]">
@@ -104,7 +104,7 @@ export function AlertPreviewModal({
           </button>
         </div>
 
-        <div className="space-y-4 px-6 py-5">
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
           <p className="text-xs text-[#425466]">
             Evaluates eligible pending invoices against As-Of date{" "}
             <span className="font-mono font-semibold text-[#0A2540]">{asOfDate}</span>.
@@ -122,7 +122,7 @@ export function AlertPreviewModal({
               eligiblePending.map(({ inv, daysLeft, tier }) => (
                 <div
                   key={inv.id}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs sm:flex-nowrap sm:gap-3"
                 >
                   <div>
                     <div className="font-semibold text-[#0A2540]">
@@ -193,7 +193,7 @@ export function AlertPreviewModal({
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex flex-wrap justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}

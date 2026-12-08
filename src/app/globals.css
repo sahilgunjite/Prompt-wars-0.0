@@ -15,6 +15,7 @@
 @layer base {
   html,
   body {
+    overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family:

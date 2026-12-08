@@ -47,7 +47,7 @@ export function TaxSimulatorDrawer({
       className="fixed inset-0 z-50 flex justify-end bg-[#162038]/40 backdrop-blur-[1px]"
     >
       <div className="flex h-full w-full max-w-4xl flex-col bg-[#F5F7FB] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E8EEF5] bg-white px-6 py-4">
+        <div className="flex items-center justify-between gap-2 border-b border-[#E8EEF5] bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h3 className="text-lg font-bold text-[#111827]">
               March 31 Cash-vs-Tax Arbitrage Simulator
@@ -66,7 +66,7 @@ export function TaxSimulatorDrawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           <LiquidityOptimizer
             availableCashBudget={availableCashBudget}
             taxSlabRate={taxSlabRate}
