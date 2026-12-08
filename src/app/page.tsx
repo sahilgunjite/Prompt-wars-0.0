@@ -536,8 +536,11 @@ export default function DashboardPage() {
           : `All pending deadline alerts already sent (${res.skippedCount} checked).`
       );
     } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to dispatch deadline alerts.";
       setErrorBanner(
-        err instanceof Error ? err.message : "Failed to dispatch deadline alerts."
+        msg === "Failed to fetch"
+          ? "Unable to reach /api/send-alerts. Ensure the Next.js server is running on this port and refresh the page."
+          : msg
       );
     } finally {
       setAlertSending(false);
