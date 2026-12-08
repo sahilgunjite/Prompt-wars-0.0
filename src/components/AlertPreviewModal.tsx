@@ -80,7 +80,12 @@ export function AlertPreviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A2540]/40 p-4 backdrop-blur-[1px]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Brevo Alert Check"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A2540]/40 p-4 backdrop-blur-[1px]"
+    >
       <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#E3E8EE] bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#E3E8EE] px-6 py-4">
           <div className="flex items-center gap-2">

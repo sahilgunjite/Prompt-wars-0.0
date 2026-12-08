@@ -213,7 +213,12 @@ export function AddInvoiceDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#162038]/40 backdrop-blur-[1px]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Add MSME Invoice"
+      className="fixed inset-0 z-50 flex justify-end bg-[#162038]/40 backdrop-blur-[1px]"
+    >
       <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E8EEF5] px-6 py-4">

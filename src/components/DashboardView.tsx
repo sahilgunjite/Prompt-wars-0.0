@@ -252,7 +252,10 @@ export function DashboardView({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Dashboard</h1>
           <p className="mt-0.5 text-sm text-[#6B7280]">
-            Your MSME payment deadlines &amp; tax shield at a glance
+            Your MSME payment deadlines &amp; tax shield at a glance — click any row to
+            inspect or{" "}
+            <strong className="font-semibold text-[#111827]">Pay &amp; Save</strong> in 1
+            click.
           </p>
         </div>
         <button
@@ -856,7 +859,7 @@ export function DashboardView({
                             Mark Fixed
                           </button>
                         ) : isExempt ? (
-                          <span className="text-[11px] font-medium text-[#94A3B8]">
+                          <span className="text-[11px] font-medium text-[#6B7280]">
                             No Rush
                           </span>
                         ) : (

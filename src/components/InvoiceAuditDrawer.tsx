@@ -145,7 +145,12 @@ export function InvoiceAuditDrawer({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#0A2540]/35 backdrop-blur-[1px]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Invoice Legal Audit Inspector"
+      className="fixed inset-0 z-50 flex justify-end bg-[#0A2540]/35 backdrop-blur-[1px]"
+    >
       <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
         <div className="flex items-start justify-between border-b border-[#E3E8EE] px-6 py-4">
           <div>

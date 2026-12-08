@@ -1,89 +1,114 @@
-# MSME 45-Day Payment & Tax-Shield Copilot
+# TaxShield — MSME 45-Day Payment & Tax-Shield Copilot
 
-> **Disclaimer:** All pre-loaded company and supplier records in the public demo workspace (`Sahyadri Auto Components Pvt. Ltd.`) are **synthetic test data**. Statutory calculations, Section 16 compound-interest estimates, Form MSME-1 CSV exports (`DRAFT PREPARATION EXPORT — NOT AN OFFICIAL MCA FORM MSME-1 FILING`), and Form 3CD Clause 22 notes (`INTERNAL AUDIT WORKING NOTE — NOT AN OFFICIAL FORM 3CD FILING`) are decision-support estimates and do not constitute legal, tax, or statutory filing advice.
+**Deterministic MSMED Act Section 15/16 deadline enforcement, Section 37(2)(g)/43B(h) cash-vs-tax knapsack optimization, and audit-ready compliance workflows for Indian B2B finance teams.**
 
----
-
-## 1. Chosen Vertical
-
-**Industries (Workflow Automation, Business Analytics, Intelligent Decision-Making)** — specifically B2B accounts payable compliance, working-capital liquidity allocation, and statutory tax-audit readiness for Indian enterprises procuring from Micro and Small suppliers.
+> **Live Deployment:** `[Pending Vercel Deployment — see Deployment section below]`
+> **Synthetic Data & Legal Disclaimer:** All pre-loaded supplier and invoice records (`Sahyadri Auto Components Pvt. Ltd.`) are **synthetic test data**. Section 16 compound-interest figures, Form MSME-1 CSV exports (`DRAFT PREPARATION EXPORT — NOT AN OFFICIAL MCA FORM MSME-1 FILING`), and Form 3CD Clause 22 notes (`INTERNAL AUDIT WORKING NOTE — NOT AN OFFICIAL FORM 3CD FILING`) are decision-support estimates and not formal legal, tax, or statutory filings.
 
 ---
 
-## 2. Identified Problem
+## 1. Problem Statement
 
-Under **Section 15** of the **MSMED Act, 2006**, buyers must pay Micro and Small suppliers within **15 days** (if no written agreement exists) or the agreed period **capped at 45 calendar days** from the day of acceptance or deemed acceptance (`Sec. 2(b)`). Under **Section 43B(h)** of the Income-tax Act, 1961 (through FY 2025–26) and **Section 37(2)(g) & Section 37(3)** of the Income-tax Act, 2025 (from FY 2026–27 onward), sums payable to Micro and Small enterprises remaining unpaid past the Section 15 limit at financial year-end are **disallowed as a deduction in that year and deferred to the year of actual payment** (with no ITR-filing grace period). In addition, **Section 16** imposes compound interest with monthly rests at **3× the RBI Bank Rate**, which is **permanently non-deductible** under **Section 23**.
+Under **Section 15** of India's **MSMED Act, 2006**, buyers must pay Micro and Small suppliers within **15 days** (if no written agreement exists) or the agreed period **capped at 45 calendar days** from acceptance or deemed acceptance (`Sec. 2(b)`). Under **Section 43B(h)** of the Income-tax Act, 1961 (through FY 2025–26) and **Section 37(2)(g) & Section 37(3)** of the Income-tax Act, 2025 (FY 2026–27 onward), unpaid Micro and Small supplier balances past the Section 15 limit at year-end are **disallowed as a tax deduction in that year and deferred to the year of actual payment**. Late payments also trigger **Section 16** compound interest with monthly rests at **3× the RBI Bank Rate** (`18.75% p.a.` nominal at `6.25%` RBI rate), which is permanently non-deductible under **Section 23**.
 
-Standard ERPs and accounting tools fail here because they:
-
-1. Compute due dates from `Invoice Date + Entered Credit Days` (e.g., scheduling a Net-90 contract at 90 days instead of enforcing the 45-day statutory cap).
-2. Ignore Section 2(b) physical delivery/deemed acceptance and written defect-objection resets (valid only if raised within 15 days of delivery).
-3. Treat Medium enterprises, Traders (`NIC 45/46/47`), and unverified/unregistered vendors identically to eligible Micro/Small Manufacturing and Service suppliers, wasting scarce March liquidity.
-4. Provide no constrained optimization when year-end cash (`e.g., ₹13,00,000`) is lower than total pending payables (`e.g., ₹37,50,000`).
+Standard ERPs fail because they compute due dates from `Invoice Date + Entered Credit Days` (e.g., scheduling Net-90 terms at 90 days instead of capping at 45), ignore Section 2(b) 15-day defect-objection resets, fail to exempt Medium enterprises/Traders/unregistered vendors, and offer no constrained optimization when year-end cash (`₹13,00,000`) is lower than total payables (`₹37,50,000`).
 
 ---
 
-## 3. Proposed Solution
+## 2. Chosen Vertical
 
-**MSME 45-Day Payment & Tax-Shield Copilot** combines a deterministic PostgreSQL legal state machine, an exact 0/1 Knapsack liquidity optimizer, an isolated one-click Judge Sandbox, AI-assisted document extraction with deterministic rule fallback, idempotent Brevo alerts, and draft compliance exports:
-
-- **Deterministic Sec. 2(b) & Sec. 15 Legal State Machine (PostgreSQL Triggers):** Tracks the full 9-date model (`delivery_date`, `written_objection_date`, `objection_resolution_date`, `deemed_acceptance_date`, `acceptance_date`, `statutory_appointed_day`, `final_statutory_payment_deadline`, `interest_commencement_date`, and `rule_applied_note`), overriding Net-60/Net-90 agreements down to 45 days, unwritten orders to 15 days, and rejecting out-of-window (`>15d`) defect objections.
-- **Cash-vs-Tax Arbitrage Optimizer (Exact 0/1 Knapsack):** Selects the optimal non-split subset of pending `Eligible` invoices due on or before the March 31 FY cutoff to maximize estimated tax deduction protected within available cash, while preserving cash on April/May maturities (`Safe to Defer`), `Disputed` Sec. 2(b) bills, and `Exempt` vendors.
-- **Section 16 Monthly-Rests Interest Engine:** Queries historical `rbi_bank_rates` (including `6.25%` effective `2026-12-04` → `18.75% p.a.` nominal / `20.45%` effective annualized) or a manual override, separating **Actual Accrued Interest** from **+30d Projected Interest**.
-- **Hybrid Document Intake (`pdfjs-dist` + Groq + Deterministic Fallback):** Extracts fields from `.pdf`/`.txt` uploads or pasted text (`422 OCR_REQUIRED` on scanned image PDFs without text), always feeding an editable human verification form where Udyam format validity (`UDYAM-XX-00-0000000`) is strictly separated from portal verification (`eligibility_verified_at`).
-- **One-Click Isolated Judge Sandbox & Idempotent Brevo Alerts:** Zero-login read-only demo view (`00000000-0000-0000-0000-000000000001`), 1-click anonymous sign-in (`seed_judge_sandbox()` / `reset_judge_sandbox()`) under strict Row Level Security, and atomic claim-locked Brevo 15-day / 5-day email alerts.
-- **Draft Compliance Exports:** Form MSME-1 CSV aligned with MCA `S.O. 2751(E)` 4-bucket disclosures and Form 3CD Clause 22 audit working notes.
+**Industrial / Business Environment** (`Campus & Industries | Build Smarter Ecosystems`) — B2B accounts payable compliance, working-capital liquidity allocation, and tax-audit readiness.
 
 ---
 
-## 4. Approach and Logic
+## 3. Solution Overview & Key Features
 
-1. **Neuro-Symbolic Separation:** LLMs (`Groq` `openai/gpt-oss-20b` via native `fetch`, falling back automatically to `src/lib/ruleParser.ts`) are used **only** for unstructured text extraction. They never determine statutory deadlines, eligibility, tax disallowance, or payment selection.
-2. **Exact 0/1 Knapsack (`src/lib/arbitrage.ts`):** For `N <= 25` pre-FY-end eligible pending invoices, an exact branch-and-bound solver finds the optimal non-split subset maximizing `amount * (taxSlabRate / 100)` within `availableCashBudget`, breaking ties by earliest `final_statutory_payment_deadline` and then smaller cash spend. For `N > 25`, a scaled 0/1 dynamic programming fallback runs.
-3. **Database-Enforced Integrity (`supabase/migrations/`):**
-   - Composite foreign keys `(company_id, vendor_id)` and `(company_id, invoice_id)` prevent cross-tenant references.
-   - `sync_vendor_eligibility()`, `calculate_msme_statutory_deadline()`, `validate_defect_objection()`, and `handle_defect_objection()` execute deterministically in PostgreSQL (`SET search_path = ''`).
-   - Row Level Security (`002_rls_security.sql`) isolates authenticated/anonymous sandboxes via `owner_id = (SELECT auth.uid())` while restricting `anon` to read-only `SELECT` on the synthetic demo company.
-4. **Atomic Alert Claiming (`src/app/api/send-alerts/route.ts`):** Requires either `CRON_SECRET` or a verified Supabase user JWT owning `companyId`. Claims eligible rows with `alert_15d_claimed_at` / `alert_5d_claimed_at` before calling Brevo, flipping `alert_*_sent = true` only on HTTP `201`.
-
----
-
-## 5. Technology Stack
-
-- **Frontend & API Routes:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, `lucide-react`
-- **Database, Auth & Security:** Supabase (PostgreSQL 17, Anonymous Sign-Ins, Row Level Security, `SECURITY DEFINER` Sandbox RPCs, `pgTAP` test suite)
-- **AI Extraction & PDF Parsing:** Groq REST API (`openai/gpt-oss-20b` via native `fetch` + deterministic TypeScript fallback `ruleParser.ts`), `pdfjs-dist` (client-side PDF text extraction)
-- **Email Alerts & Scheduling:** Brevo Transactional Email API (`v3/smtp/email` via native `fetch`), Vercel Cron (`vercel.json`)
-- **Hosting:** Vercel
+- **Neuro-Symbolic Legal State Machine (PostgreSQL Triggers):** Tracks the 9-date Sec. 2(b)/15 model (`delivery_date`, `written_objection_date`, `objection_resolution_date`, `deemed_acceptance_date`, `acceptance_date`, `statutory_appointed_day`, `final_statutory_payment_deadline`, `interest_commencement_date`, `rule_applied_note`), overriding Net-60/90 contracts to 45d, unwritten orders to 15d, and rejecting out-of-window (`>15d`) defect objections.
+- **Exact 0/1 Knapsack Cash-vs-Tax Arbitrage Simulator:** Selects the optimal non-split subset of pending `Eligible` invoices due on or before the March 31 FY cutoff within available cash (`₹0`–`₹25L+` slider & `₹5L / ₹13L / ₹25L` presets), preserving working capital on April/May maturities, disputed bills, and exempt suppliers.
+- **Section 16 Monthly-Rests Interest Engine:** Queries historical `rbi_bank_rates` (`6.25%` effective `2026-12-04` → `18.75% p.a.` nominal / `20.45%` effective annualized) or a manual override, separating **Actual Accrued** from **+30d Projected** interest.
+- **One-Click Isolated Judge Sandbox (Zero Login Wall):** Visitors inspect the read-only demo immediately (`00000000-0000-0000-0000-000000000001`), and clicking any write action (or **Launch Editable Demo**) silently activates an anonymous RLS-isolated company via `seed_judge_sandbox()` / `reset_judge_sandbox()`.
+- **AI-Assisted Document Intake + Deterministic Fallback:** Client-side PDF parsing (`pdfjs-dist`, returning `422 OCR_REQUIRED` on empty scanned PDFs) + Groq (`openai/gpt-oss-20b` via native `fetch`) with automatic fallback to `src/lib/ruleParser.ts`, feeding an editable 6-field verification drawer.
+- **Idempotent Brevo Deadline Alerts & Draft Compliance Exports:** Atomic claim-locked 15-day / 5-day email alerts via Brevo (`POST /api/send-alerts`), one-click **Form MSME-1 Draft CSV** (`S.O. 2751(E)` 4-bucket schedule), and **Form 3CD Clause 22 & Payment Settlement Vouchers**.
 
 ---
 
-## 6. Working Methodology
+## 4. Screenshots & Demo Walkthrough
 
-1. **Zero-Click Inspection:** Open the dashboard to view the 5 synthetic demo scenarios anchored at `2027-03-23` under FY 2026–27 (`Sec. 37(2)(g)`).
-2. **Interactive Cash-vs-Tax Optimization:** Adjust the cash slider (`₹13,00,000` → `₹18,50,000`), toggle tax regime (`Sec. 43B(h)` vs `Sec. 37(2)(g)`), or test an RBI Bank Rate scenario override.
-3. **1-Click Judge Sandbox:** Click **Launch Editable Judge Demo (1-Click)** (or perform any write action) to enter an isolated RLS-protected sandbox cloned via `seed_judge_sandbox()`, and click **Reset Demo** at any time to restore the baseline.
-4. **Sec. 2(b) Defect & Settlement Flow:** Open **Shree Castings Pvt Ltd** (`Disputed`) in the Audit Drawer and click **Mark Defect Resolved** to watch `acceptance_date` and `final_statutory_payment_deadline` recalculate live in PostgreSQL; try logging a `>15d` objection on another invoice to see the database trigger reject it.
-5. **Document Parsing & Exports:** Use **+ Parse Invoice / PO** (drop `.pdf`/`.txt` or click Sample 1 / Sample 2), confirm Udyam verification, run **Run Alert Check**, and download **Form MSME-1 Draft CSV** or **Form 3CD Clause 22 Working Note**.
-
----
-
-## 7. Assumptions & Scope Boundaries
-
-- **Statutory Scope:** Disallowance under Sec. 43B(h) / Sec. 37(2)(g) and Sec. 15–16 applies to Udyam-registered **Micro and Small** Manufacturing/Service suppliers. **Medium** enterprises, **Retail/Wholesale Traders (`NIC 45/46/47`)**, and **Unregistered** vendors are treated as exempt (`Not_Eligible`).
-- **Prospective Udyam & Unverified Status:** Syntax validity (`UDYAM-XX-00-0000000`) never auto-verifies registration. Until confirmed (`eligibility_verified_at`), or if Udyam registration post-dates supply (`Historical_Status_Review`), the supplier is not treated as `Eligible`.
-- **Day-0 & Partial-Month Conventions:** `acceptance_date` follows actual delivery/service date (or defect removal date if a timely written objection was raised within 15 days). Sec. 16 monthly-rests compound interest uses 30-day month proration for partial months as an estimate subject to MSEFC adjudication.
-- **Tax Deferral Framing:** Disallowed amounts under Sec. 43B(h) / Sec. 37(2)(g) are **timing deferrals** (deductible in the year of actual payment), whereas Sec. 16 interest is permanently disallowed under Sec. 23.
+| View                                | Preview                                                     |
+| ----------------------------------- | ----------------------------------------------------------- |
+| **Dashboard Overview**              | `<!-- Add screenshot: docs/screenshots/dashboard.png -->`   |
+| **March 31 0/1 Knapsack Simulator** | `<!-- Add screenshot: docs/screenshots/optimizer.png -->`   |
+| **1-Screen AI Add Invoice Drawer**  | `<!-- Add screenshot: docs/screenshots/add-invoice.png -->` |
 
 ---
 
-## Local Setup & Environment Variables
+## 5. Architecture & Approach
 
-1. Clone the repository and install dependencies:
+```mermaid
+flowchart LR
+  UI["Next.js App Router UI (TaxShield)"] -->|"PDF/TXT Text"| Extract["/api/extract-invoice (Groq + ruleParser fallback)"]
+  UI -->|"0/1 Knapsack + Sec. 16"| Engine["src/lib/arbitrage.ts (Deterministic TS)"]
+  UI -->|"Anon Auth + RLS"| Supa[("Supabase PostgreSQL 17 + Triggers")]
+  UI -->|"Bell / Cron"| Alerts["/api/send-alerts (Atomic Claim Lock)"]
+  Alerts -->|"SMTP API (HTTP 201)"| Brevo["Brevo Transactional Email"]
+  Supa -->|"Sec. 2(b) / Sec. 15 / Udyam"| Triggers["PL/pgSQL Triggers + Composite FKs"]
+```
+
+1. **Determinism First:** LLMs (`Groq`) only extract unstructured text into an editable verification form. All statutory dates, Udyam eligibility, interest compounding, and knapsack selections are 100% deterministic.
+2. **Database-Enforced Integrity:** Composite FKs `(company_id, vendor_id)` and `(company_id, invoice_id)` prevent cross-tenant references; RLS policies restrict `anon` to read-only demo reads and isolate authenticated/sandbox users by `owner_id = (SELECT auth.uid())`.
+3. **API Hardening:** Security headers in [next.config.ts](next.config.ts), sliding-window IP rate limiting + same-origin validation in [src/lib/rateLimit.ts](src/lib/rateLimit.ts), and atomic `alert_*_claimed_at` locks in `/api/send-alerts`.
+
+---
+
+## 6. Technology Stack
+
+- **Frontend & API:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, `lucide-react`
+- **Database & Auth:** Supabase (PostgreSQL 17, Anonymous Sign-Ins, Row Level Security, `SECURITY DEFINER` Sandbox RPCs, `pgTAP`)
+- **AI & Document Parsing:** Groq REST API (`openai/gpt-oss-20b` via native `fetch` + deterministic TS `ruleParser.ts`), `pdfjs-dist`
+- **Alerts & Scheduling:** Brevo Transactional Email API (`v3/smtp/email`), Vercel Cron (`vercel.json`)
+- **Quality & CI:** ESLint, Prettier, Node native test runner (`node --test --experimental-test-coverage`), GitHub Actions
+
+---
+
+## 7. Project Structure
+
+```text
+.
+├── .github/workflows/ci.yml        # Lint, format check, typecheck, coverage tests, build
+├── supabase/
+│   ├── migrations/
+│   │   ├── 001_initial_schema.sql  # Tables, RBI rates, Sec. 2(b)/15 triggers, 5-scenario seed
+│   │   └── 002_rls_security.sql    # RLS policies & seed/reset_judge_sandbox() RPCs
+│   └── tests/rls_test.sql          # 8-assertion pgTAP security & trigger suite
+├── src/
+│   ├── app/
+│   │   ├── api/extract-invoice/    # Groq + deterministic rule fallback API (422/429/200)
+│   │   ├── api/send-alerts/        # Idempotent Brevo 15d/5d alert API (CRON_SECRET or JWT)
+│   │   ├── globals.css             # Design tokens, focus-visible, reduced-motion, print styles
+│   │   └── page.tsx                # App shell, lazy-loaded drawers/views, debounced search
+│   ├── components/                 # SidebarNav, TopBar, DashboardView, LiquidityOptimizer, drawers
+│   └── lib/
+│       ├── arbitrage.ts            # Exact 0/1 Knapsack solver + Sec. 16 monthly-rests engine
+│       ├── exports.ts              # Form MSME-1 CSV & Form 3CD Clause 22 working note builders
+│       ├── invoiceStatus.ts        # Shared status pills & plain-English rule tooltips
+│       ├── judgeAuth.ts            # Anonymous sandbox auth & workspace snapshot loader
+│       ├── rateLimit.ts            # Sliding-window rate limiter, IP helper, control-char sanitizer
+│       ├── ruleParser.ts           # Deterministic regex PO/invoice/Udyam extractor
+│       └── __tests__/              # Node unit & edge-case tests
+├── next.config.ts                  # Security headers & pdfjs-dist webpack config
+├── vercel.json                     # Daily cron schedule for /api/send-alerts
+└── LICENSE                         # MIT License
+```
+
+---
+
+## 8. Setup, Environment Variables & Running Locally
+
+1. **Install dependencies** (requires Node.js 22+ / 24+):
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env.local` and fill in your credentials:
+2. **Configure environment variables:** Copy `.env.example` to `.env.local` and supply your values:
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
@@ -94,16 +119,36 @@ Standard ERPs and accounting tools fail here because they:
    ALERT_RECIPIENT_EMAIL=cfo@example.com
    CRON_SECRET=your-random-cron-secret
    ```
-3. In Supabase Dashboard → **Authentication → Providers**, enable **Allow anonymous sign-ins**.
-4. Apply `supabase/migrations/001_initial_schema.sql` and `supabase/migrations/002_rls_security.sql` to your Supabase database.
-5. Run checks and start the dev server:
+3. **Configure Supabase:**
+   - Enable **Authentication → Providers → Allow anonymous sign-ins**.
+   - Run `supabase/migrations/001_initial_schema.sql` and `supabase/migrations/002_rls_security.sql`.
+4. **Start development server:**
    ```bash
-   npm test
-   npx tsc --noEmit
-   npm run lint
    npm run dev
    ```
 
-### Scheduled Alerts (`vercel.json`)
+---
 
-`vercel.json` configures a daily cron job hitting `/api/send-alerts` (`0 9 * * *`). Set `CRON_SECRET` in Vercel Environment Variables so Vercel authenticates scheduled invocations cleanly.
+## 9. Testing & Verification
+
+```bash
+npm run format:check   # Prettier check
+npm run lint           # ESLint (0 warnings)
+npm run typecheck      # TypeScript strict check
+npm run test:coverage  # Node native test suite with coverage report (18/18 tests)
+npm run build          # Production Next.js build
+```
+
+---
+
+## 10. Assumptions, Limitations & Future Scope
+
+- **Assumptions:** Disallowance under Sec. 43B(h) / Sec. 37(2)(g) applies to Udyam-verified **Micro & Small** Manufacturing/Service suppliers. Medium enterprises, Retail/Wholesale Traders (`NIC 45/46/47`), and Unregistered suppliers are exempt. Udyam syntax (`UDYAM-XX-00-0000000`) is separated from portal verification (`eligibility_verified_at`). Sec. 16 monthly-rests compounding uses 30-day partial-month proration as an estimate subject to MSEFC adjudication.
+- **Limitations:** No direct government Udyam API integration (requires manual portal confirmation checkbox); scanned image PDFs require external OCR before extraction; in-memory rate limiting resets per serverless instance cold start.
+- **Future Scope:** Automated Udyam NIC-code verification API integration, client-side Tesseract WASM OCR for scanned PDFs, ERP webhook sync (Tally/Zoho Books), and multi-company CA portfolio views.
+
+---
+
+## Contributing & License
+
+Pull requests are welcome on `main` (keep `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` green). Licensed under the [MIT License](LICENSE).

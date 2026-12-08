@@ -346,7 +346,7 @@ export function InvoiceLedgerTable({
                           Mark Fixed
                         </button>
                       ) : inv.vendor?.supplier_eligibility_status === "Not_Eligible" ? (
-                        <span className="text-[11px] font-medium text-[#94A3B8]">
+                        <span className="text-[11px] font-medium text-[#6B7280]">
                           No Rush
                         </span>
                       ) : (

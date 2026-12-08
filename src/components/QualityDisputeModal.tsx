@@ -82,7 +82,12 @@ export function QualityDisputeModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#162038]/40 p-4 backdrop-blur-[1px]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quality Dispute"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#162038]/40 p-4 backdrop-blur-[1px]"
+    >
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#E8EEF5] px-6 py-4">
           <div className="flex items-center gap-2">

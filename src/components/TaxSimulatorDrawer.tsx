@@ -40,7 +40,12 @@ export function TaxSimulatorDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#162038]/40 backdrop-blur-[1px]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="March 31 Cash-vs-Tax Arbitrage Simulator"
+      className="fixed inset-0 z-50 flex justify-end bg-[#162038]/40 backdrop-blur-[1px]"
+    >
       <div className="flex h-full w-full max-w-4xl flex-col bg-[#F5F7FB] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#E8EEF5] bg-white px-6 py-4">
           <div>

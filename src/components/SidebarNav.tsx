@@ -79,6 +79,7 @@ export function SidebarNav({
             <button
               key={item.id}
               type="button"
+              aria-current={isActive ? "page" : undefined}
               onClick={() => {
                 onSelectTab(item.id);
                 onCloseMobile();

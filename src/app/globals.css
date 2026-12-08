@@ -5,8 +5,8 @@
   --bg-surface: #ffffff;
   --bg-sidebar: #162038;
   --ink-primary: #111827;
-  --ink-secondary: #6b7280;
-  --ink-muted: #94a3b8;
+  --ink-secondary: #4b5563;
+  --ink-muted: #6b7280;
   --border-card: #e8eef5;
   --accent-blue: #1864f2;
   --accent-blue-hover: #1557d0;
@@ -33,6 +33,11 @@
       var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
       monospace;
   }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
@@ -46,6 +51,17 @@
   box-shadow:
     0 1px 3px 0 rgba(17, 24, 39, 0.04),
     0 1px 2px -1px rgba(17, 24, 39, 0.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {

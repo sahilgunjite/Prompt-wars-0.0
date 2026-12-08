@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Plus } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Plus } from "lucide-react";
 import { DashboardView } from "@/components/DashboardView";
 import { FloatingSandboxPill } from "@/components/FloatingSandboxPill";
 import { type NavTab, SidebarNav } from "@/components/SidebarNav";
@@ -573,12 +573,51 @@ export default function DashboardPage() {
     }
   };
 
+  useEffect(() => {
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (alertsOpen) setAlertsOpen(false);
+      else if (disputeModalOpen) {
+        setDisputeModalOpen(false);
+        setDisputeTargetInvoice(null);
+      } else if (simulatorDrawerOpen) setSimulatorDrawerOpen(false);
+      else if (addDrawerOpen) setAddDrawerOpen(false);
+      else if (selectedInvoiceId) setSelectedInvoiceId(null);
+      else if (mobileNavOpen) setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [
+    alertsOpen,
+    disputeModalOpen,
+    simulatorDrawerOpen,
+    addDrawerOpen,
+    selectedInvoiceId,
+    mobileNavOpen,
+  ]);
+
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB]">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-[#6B7280]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#1864F2]" />
-          Loading TaxShield Workspace...
+      <div
+        aria-busy="true"
+        aria-label="Loading TaxShield dashboard"
+        className="min-h-screen bg-[#F5F7FB] lg:pl-60"
+      >
+        <div className="h-16 border-b border-[#E8EEF5] bg-white px-6 py-4">
+          <div className="h-8 w-72 animate-pulse rounded-xl bg-slate-200" />
+        </div>
+        <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="h-9 w-56 animate-pulse rounded-xl bg-slate-200" />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((k) => (
+              <div key={k} className="saas-card h-32 animate-pulse bg-white/80 p-5" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="saas-card h-64 animate-pulse bg-white/80 lg:col-span-5" />
+            <div className="saas-card h-64 animate-pulse bg-white/80 lg:col-span-4" />
+            <div className="saas-card h-64 animate-pulse bg-white/80 lg:col-span-3" />
+          </div>
         </div>
       </div>
     );
@@ -586,6 +625,12 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F7FB] lg:pl-60">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#1864F2] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <SidebarNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -616,7 +661,10 @@ export default function DashboardPage() {
         onOpenMobileNav={() => setMobileNavOpen(true)}
       />
 
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 pb-20 sm:px-6 lg:px-8">
+      <main
+        id="main-content"
+        className="mx-auto max-w-[1440px] space-y-5 px-4 pt-6 pb-20 sm:px-6 lg:px-8"
+      >
         {errorBanner && (
           <div className="flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
             <div className="flex items-center gap-2">
