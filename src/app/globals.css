@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F6F9FC;
+  --bg-surface: #FFFFFF;
+  --ink-primary: #0A2540;
+  --ink-secondary: #425466;
+  --ink-muted: #697386;
+  --border-hairline: #E3E8EE;
+  --accent-indigo: #635BFF;
+  --accent-indigo-hover: #5248E5;
+  --status-emerald: #0E9F6E;
+  --status-amber: #D97706;
+  --status-crimson: #DF1B41;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-mono {
+    font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.stripe-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E3E8EE;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px 0 rgba(10, 37, 64, 0.04);
+}
+
+.stripe-hairline {
+  border-color: #E3E8EE;
+}
+
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
