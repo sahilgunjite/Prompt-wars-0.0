@@ -16,6 +16,11 @@ import {
   runLiquidityArbitrage,
 } from "@/lib/arbitrage";
 import {
+  buildForm3CdClause22AuditNote,
+  buildFormMsme1Csv,
+  triggerTextDownload,
+} from "@/lib/exports";
+import {
   DEMO_COMPANY_ID,
   ensureJudgeSandbox,
   loadWorkspaceSnapshot,
@@ -473,9 +478,21 @@ export default function DashboardPage() {
         onLaunchSandbox={() => void handleLaunchSandbox()}
         onResetSandbox={() => void handleResetSandbox()}
         onOpenAlerts={() => setAlertsOpen(true)}
-        onExportMsme1={() =>
-          showToast("Form MSME-1 CSV export will be wired in Phase 6.")
-        }
+        onExportMsme1={() => {
+          const csv = buildFormMsme1Csv({
+            companyName: company?.name ?? "Sahyadri Auto Components Pvt. Ltd.",
+            invoices,
+            asOfDate,
+          });
+          triggerTextDownload(
+            "Form_MSME1_HalfYearly_Draft.csv",
+            csv,
+            "text/csv;charset=utf-8"
+          );
+          showToast(
+            "Downloaded Form_MSME1_HalfYearly_Draft.csv (draft preparation export)."
+          );
+        }}
         onOpenParser={() => setParserOpen(true)}
       />
 
@@ -540,11 +557,25 @@ export default function DashboardPage() {
         onResolveObjection={handleResolveObjection}
         onMarkSettled={handleMarkSettled}
         onVerifyVendor={handleVerifyVendor}
-        onDownloadAuditNote={(inv) =>
+        onDownloadAuditNote={(inv) => {
+          const note = buildForm3CdClause22AuditNote({
+            company,
+            invoice: inv,
+            allocation: summary.allocations[inv.id],
+            taxRegime,
+            taxSlabRate,
+            fyEndDate: summary.fyEndDate,
+            asOfDate,
+          });
+          triggerTextDownload(
+            `Form_3CD_Clause22_Working_Note_${inv.invoice_number}.txt`,
+            note,
+            "text/plain;charset=utf-8"
+          );
           showToast(
-            `Form 3CD Clause 22 note for ${inv.invoice_number} will be wired in Phase 6.`
-          )
-        }
+            `Downloaded internal audit working note for ${inv.invoice_number}.`
+          );
+        }}
       />
 
       <ParseInvoiceModal

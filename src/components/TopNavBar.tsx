@@ -78,7 +78,7 @@ export function TopNavBar({
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#E3E8EE] bg-white px-3 py-1.5 text-xs font-medium text-[#0A2540] transition hover:bg-[#F6F9FC]"
           >
             <Download className="h-3.5 w-3.5 text-[#425466]" />
-            Export Form MSME-1 CSV
+            Export MSME-1 Draft CSV
           </button>
           <button
             type="button"
